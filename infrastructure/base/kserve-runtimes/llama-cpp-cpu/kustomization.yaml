@@ -4,4 +4,4 @@ resources:
 - llama-cpp-cpu.yaml
 images:
 - name: ghcr.io/ggml-org/llama.cpp
-  newTag: server-b13004 # {"$imagepolicy": "flux-system:llama-cpp-cpu:tag"}
+  newTag: server-b13024 # {"$imagepolicy": "flux-system:llama-cpp-cpu:tag"}
