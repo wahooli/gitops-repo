@@ -9,6 +9,7 @@ spec:
   - "push"
   secretRef:
     name: github-repo-webhook-token
+  resourceFilter: "has(req.ref) && req.ref == 'refs/heads/main'"
   resources:
   - kind: GitRepository
     name: flux-system
