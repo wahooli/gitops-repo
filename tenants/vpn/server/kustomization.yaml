@@ -10,7 +10,6 @@ resources:
 - clienttrafficpolicy.yaml
 - httproute.yaml
 - networkpolicy.yaml
-- policyexception.yaml
 configMapGenerator:
 - name: ${tenant_name}-vpn-config
   namespace: ${tenant_name}-vpn

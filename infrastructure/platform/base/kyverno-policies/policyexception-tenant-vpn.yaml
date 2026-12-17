@@ -1,0 +1,40 @@
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: tenant-vpn-root
+  namespace: kyverno
+spec:
+  policyRefs:
+  - name: require-run-as-nonroot
+    kind: ValidatingPolicy
+  allowedValues:
+  - openvpn
+  - dnsmasq
+  matchConditions:
+  - name: tenant-vpn
+    expression: >-
+      object.metadata.namespace.endsWith('-vpn') &&
+      [namespaceObject.metadata.?labels.orValue({})].exists(ns,
+        !('homelab.wahoo.li/tenant' in ns) &&
+        ns[?'homelab.wahoo.li/tenant-vpn'].orValue('') + '-vpn' == object.metadata.namespace) &&
+      [object.?spec.?template.?metadata.?labels.orValue(object.metadata.?labels.orValue({}))].exists(labels,
+        labels[?'app.kubernetes.io/name'].orValue('') == object.metadata.namespace)
+---
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: tenant-vpn-capabilities
+  namespace: kyverno
+spec:
+  policyRefs:
+  - name: disallow-capabilities
+    kind: ValidatingPolicy
+  matchConditions:
+  - name: tenant-vpn
+    expression: >-
+      object.metadata.namespace.endsWith('-vpn') &&
+      [namespaceObject.metadata.?labels.orValue({})].exists(ns,
+        !('homelab.wahoo.li/tenant' in ns) &&
+        ns[?'homelab.wahoo.li/tenant-vpn'].orValue('') + '-vpn' == object.metadata.namespace) &&
+      [object.?spec.?template.?metadata.?labels.orValue(object.metadata.?labels.orValue({}))].exists(labels,
+        labels[?'app.kubernetes.io/name'].orValue('') == object.metadata.namespace)
