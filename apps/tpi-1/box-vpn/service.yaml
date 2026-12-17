@@ -7,6 +7,7 @@ metadata:
     app.kubernetes.io/name: box-vpn
   annotations:
     lbipam.cilium.io/ips: "${box_vpn_lb_ip}"
+    external-dns.alpha.kubernetes.io/hostname: box-vpn.${domain_wahoo_li:=wahoo.li}
 spec:
   type: LoadBalancer
   externalTrafficPolicy: Local
