@@ -1,0 +1,26 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: box-vpn
+  namespace: flux-system
+spec:
+  image: ghcr.io/wahooli/docker/openvpn
+  interval: 24h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: openvpn-auth-oauth2
+  namespace: flux-system
+spec:
+  image: ghcr.io/jkroepke/openvpn-auth-oauth2
+  interval: 24h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: oauth2-proxy
+  namespace: flux-system
+spec:
+  image: quay.io/oauth2-proxy/oauth2-proxy
+  interval: 24h

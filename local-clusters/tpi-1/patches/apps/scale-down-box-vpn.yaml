@@ -1,0 +1,14 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps
+spec:
+  patches:
+  - target:
+      kind: Deployment
+      name: box-vpn
+      namespace: box-vpn
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 0

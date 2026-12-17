@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
 - ../../base/kyverno-policies
 - policyexception-mail-relay.yaml
+- policyexception-box-vpn.yaml
 patches:
 - target:
     group: policies.kyverno.io

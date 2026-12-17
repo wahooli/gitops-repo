@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>box VPN</title>
+<style>
+body { font: 1rem/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+li { margin-bottom: 1rem; }
+a.button { display: inline-block; padding: .6rem 1.2rem; border-radius: .3rem; background: #0b5fff; color: #fff; text-decoration: none; }
+</style>
+</head>
+<body>
+<h1>box VPN</h1>
+<ol>
+<li>Install <a href="https://openvpn.net/client/">OpenVPN Connect</a> (Windows, macOS, iPhone, iPad, Android).</li>
+<li><a class="button" href="profile/box.ovpn" download="box.ovpn">Download the box profile</a></li>
+<li>Open the downloaded file with OpenVPN Connect and press <strong>Connect</strong>. A browser opens: sign in with
+the same account you used for this page. If the app asks for a username or password, type anything.</li>
+</ol>
+<p>When the browser says you are done, the VPN is up and the <code>box.wahoo.li</code> addresses work. You stay signed
+in for up to 24 hours. Everything else keeps using your normal connection.</p>
+<details>
+<summary>Linux</summary>
+<p>Install <code>openvpn3</code> from OpenVPN's repository, then run:</p>
+<pre>openvpn3 config-import --config box.ovpn --persistent
+openvpn3 session-start --config box.ovpn</pre>
+<p>It opens the browser or prints the login link. The NetworkManager OpenVPN plugin can't do the browser login.</p>
+</details>
+</body>
+</html>

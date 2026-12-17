@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- namespace.yaml
+- ippool.yaml
+- certificate.yaml
+- externalsecret.yaml
+- deployment.yaml
+- service.yaml
+- envoy-gw-box-service.yaml
+- httproute.yaml
+- networkpolicy.yaml
+- imagerepository.yaml
+- imagepolicy.yaml
+configMapGenerator:
+- name: box-vpn-config
+  namespace: box-vpn
+  files:
+  - server.conf=config/server.conf
+  - firewall.sh=config/firewall.sh
+  - dnsmasq.conf=config/dnsmasq.conf
+  - haproxy.cfg=config/haproxy.cfg
+  - openvpn-auth-oauth2.yaml=config/openvpn-auth-oauth2.yaml
+  - profile.sh=config/profile.sh
+  - index.html=config/index.html

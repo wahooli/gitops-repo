@@ -1,0 +1,41 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: box-vpn
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: box-vpn
+  filterTags:
+    pattern: '^\d+\.\d+\.\d+-\d+$'
+  policy:
+    semver:
+      range: "~2.7.0-0"
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: openvpn-auth-oauth2
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: openvpn-auth-oauth2
+  filterTags:
+    pattern: '^\d+\.\d+\.\d+$'
+  policy:
+    semver:
+      range: 2.x.x
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: oauth2-proxy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: oauth2-proxy
+  filterTags:
+    pattern: '^v\d+\.\d+\.\d+$'
+  policy:
+    semver:
+      range: 7.x.x
