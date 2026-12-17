@@ -1,0 +1,26 @@
+http:
+  listen: ":9000"
+  baseurl: "https://tenant-access.${domain_wahoo_li:=wahoo.li}/${tenant_name}"
+  secret: "file:///run/${tenant_name}-vpn/http-secret"
+oauth2:
+  issuer: "https://auth.${domain_wahoo_li:=wahoo.li}/application/o/${tenant_name}-vpn/"
+  scopes:
+  - openid
+  - profile
+  - email
+  - offline_access
+  refresh-nonce: empty
+  validate:
+    groups:
+    - ${tenant_name}-vpn
+  refresh:
+    enabled: true
+    expires: 24h
+    secret: "file:///run/${tenant_name}-vpn/refresh-secret"
+    use-session-id: true
+    validate-user: true
+openvpn:
+  addr: "tcp://127.0.0.1:7505"
+  password: "file:///run/${tenant_name}-vpn/management-password"
+  auth-pending-timeout: 2m
+  override-username: true
