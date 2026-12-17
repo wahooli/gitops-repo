@@ -1,0 +1,54 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ${tenant_name}-vpn-ca
+  namespace: ${tenant_name}-vpn
+  labels:
+    backupDaily: "true"
+    backupWeekly: "true"
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  isCA: true
+  commonName: ${tenant_name}-vpn-ca
+  secretName: ${tenant_name}-vpn-ca
+  duration: 175200h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Never
+  issuerRef:
+    name: selfsigned
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: ${tenant_name}-vpn-ca
+  namespace: ${tenant_name}-vpn
+spec:
+  ca:
+    secretName: ${tenant_name}-vpn-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ${tenant_name}-vpn-server
+  namespace: ${tenant_name}-vpn
+spec:
+  commonName: ${tenant_name}-vpn.${domain_wahoo_li:=wahoo.li}
+  dnsNames:
+  - ${tenant_name}-vpn.${domain_wahoo_li:=wahoo.li}
+  secretName: ${tenant_name}-vpn-server-tls
+  duration: 8760h
+  renewBefore: 720h
+  usages:
+  - server auth
+  - digital signature
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    name: ${tenant_name}-vpn-ca
+    kind: Issuer

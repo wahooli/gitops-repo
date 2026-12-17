@@ -1,0 +1,11 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: external-secrets--external-secrets
+  namespace: flux-system
+spec:
+  interval: 10m
+  releaseName: external-secrets
+  chart:
+    spec:
+      version: "2.15.0"

@@ -1,0 +1,21 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: tenant-box-vpn
+  namespace: flux-system
+spec:
+  interval: 5m0s
+  prune: true
+  dependsOn:
+  - name: infrastructure-platform
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./tenants/nas/box-vpn
+  postBuild:
+    substitute:
+      tenant_name: box
+    substituteFrom:
+    - kind: Secret
+      name: cluster-vars
+      optional: true

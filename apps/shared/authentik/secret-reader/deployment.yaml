@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: authentik-secret-reader
+  namespace: authentik
+  labels:
+    app.kubernetes.io/name: authentik-secret-reader
+  annotations:
+    secret.reloader.stakater.com/reload: "authentik,authentik-patroni-server"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: authentik-secret-reader
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: authentik-secret-reader
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: reader
+        image: ghcr.io/goauthentik/server:2026.8.3 # {"$imagepolicy": "flux-system:authentik"}
+        imagePullPolicy: IfNotPresent
+        command:
+        - python
+        - -I
+        - /reader/reader.py
+        env:
+        - name: AUTHENTIK_POSTGRESQL__HOST
+          valueFrom:
+            secretKeyRef:
+              name: authentik
+              key: AUTHENTIK_POSTGRESQL__HOST
+        - name: AUTHENTIK_POSTGRESQL__PORT
+          valueFrom:
+            secretKeyRef:
+              name: authentik
+              key: AUTHENTIK_POSTGRESQL__PORT
+        - name: AUTHENTIK_POSTGRESQL__NAME
+          valueFrom:
+            secretKeyRef:
+              name: authentik
+              key: AUTHENTIK_POSTGRESQL__NAME
+        - name: AUTHENTIK_POSTGRESQL__USER
+          valueFrom:
+            secretKeyRef:
+              name: authentik
+              key: AUTHENTIK_POSTGRESQL__USER
+        - name: AUTHENTIK_POSTGRESQL__PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: authentik
+              key: AUTHENTIK_POSTGRESQL__PASSWORD
+        - name: AUTHENTIK_POSTGRESQL__SSLMODE
+          valueFrom:
+            secretKeyRef:
+              name: authentik
+              key: AUTHENTIK_POSTGRESQL__SSLMODE
+        - name: AUTHENTIK_POSTGRESQL__SSLROOTCERT
+          valueFrom:
+            secretKeyRef:
+              name: authentik
+              key: AUTHENTIK_POSTGRESQL__SSLROOTCERT
+        - name: AUTHENTIK_POSTGRESQL__SSLCERT
+          valueFrom:
+            secretKeyRef:
+              name: authentik
+              key: AUTHENTIK_POSTGRESQL__SSLCERT
+        - name: AUTHENTIK_POSTGRESQL__SSLKEY
+          valueFrom:
+            secretKeyRef:
+              name: authentik
+              key: AUTHENTIK_POSTGRESQL__SSLKEY
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 48Mi
+          limits:
+            memory: 128Mi
+        volumeMounts:
+        - name: script
+          mountPath: /reader
+          readOnly: true
+        - name: postgres-tls
+          mountPath: /certs/postgres
+          readOnly: true
+      volumes:
+      - name: script
+        configMap:
+          name: authentik-secret-reader
+      - name: postgres-tls
+        secret:
+          secretName: authentik-patroni-server
+          defaultMode: 0400
