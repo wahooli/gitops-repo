@@ -112,6 +112,8 @@ spec:
         - name: run
           mountPath: /run/box-vpn
           readOnly: true
+        - name: tmp
+          mountPath: /tmp
       containers:
       - name: dnsmasq
         image: ghcr.io/wahooli/docker/openvpn:2.7.7-1 # {"$imagepolicy": "flux-system:box-vpn"}
@@ -284,6 +286,10 @@ spec:
           subPath: cookie-secret
           readOnly: true
       volumes:
+      - name: tmp
+        emptyDir:
+          medium: Memory
+          sizeLimit: 1Mi
       - name: portal
         emptyDir:
           medium: Memory
