@@ -144,7 +144,7 @@ jobs:
         sudo apt-get update -qqy
         sudo apt-get install git curl wget jq openssl -qqy --no-install-recommends
         curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
-        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
         sudo wget -qO /usr/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
         sudo chmod +x /usr/bin/yq
         CILIUM_CLI_VERSION=$(curl -s https://raw.githubusercontent.com/cilium/cilium-cli/main/stable.txt)
@@ -153,7 +153,7 @@ jobs:
       if: runner.environment != 'self-hosted'
       run: |
         curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
-        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
         sudo wget -qO /usr/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
         sudo chmod +x /usr/bin/yq
         CILIUM_CLI_VERSION=$(curl -s https://raw.githubusercontent.com/cilium/cilium-cli/main/stable.txt)
@@ -163,8 +163,6 @@ jobs:
       with:
         version: '${{ matrix.test.flux_version }}'
     - name: Kyverno policy check
-      env:
-        KYVERNO_VERSION: v1.19.1
       run: scripts/ci/kyverno-check.sh ${{ matrix.test.tenant }}
     - name: Create k3d cluster
       id: create-cluster
