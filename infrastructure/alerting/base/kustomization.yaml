@@ -6,6 +6,7 @@ resources:
 - templates
 - vmalertmanagerconfig/generic-alerts.yaml
 - vmalertmanagerconfig/systemd-alerts.yaml
+- rules/arr/queue.yaml
 - rules/authentik/outpost-health.yaml
 - rules/cilium/bgp.yaml
 - rules/kubernetes/k3s-certificates.yaml
@@ -13,6 +14,7 @@ resources:
 - rules/kubernetes/kubernetes-resources.yaml
 - rules/kubernetes/kubernetes-storage.yaml
 - rules/kubernetes/kubernetes-sustained-load.yaml
+- rules/node/filesystem.yaml
 - rules/kyverno/policy-enforcement.yaml
 - rules/log-count.yaml
 - rules/envoy-gateway/envoy-logs.yaml
