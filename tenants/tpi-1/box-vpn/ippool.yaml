@@ -1,0 +1,10 @@
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: ${tenant_name}-vpn-ip-pool
+spec:
+  blocks:
+  - start: "${box_vpn_lb_ip}"
+  serviceSelector:
+    matchLabels:
+      io.kubernetes.service.namespace: ${tenant_name}-vpn

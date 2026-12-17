@@ -33,6 +33,10 @@ spec:
     namespace: reflector
   - apiVersion: apps/v1
     kind: Deployment
+    name: external-secrets
+    namespace: external-secrets
+  - apiVersion: apps/v1
+    kind: Deployment
     name: knative-operator
     namespace: knative-serving
   - apiVersion: apps/v1

@@ -39,6 +39,13 @@ patches:
     name: "notification-controller"
 - patch: |
     - op: replace
+      path: /spec/interval
+      value: 48h
+  target:
+    kind: GitRepository
+    name: flux-system
+- patch: |
+    - op: replace
       path: /spec/template/spec/containers/0/resources/requests/cpu
       value: "0"
   target:

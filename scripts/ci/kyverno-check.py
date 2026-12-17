@@ -210,7 +210,11 @@ def main():
             path = os.path.join(tmp, f"exception-{i}.yaml")
             yaml.safe_dump(e, open(path, "w"))
             args += ["--exception", path]
-        args += ["--resource", res_dir]
+        values = os.path.join(tmp, "values.yaml")
+        yaml.safe_dump({"apiVersion": "cli.kyverno.io/v1alpha1", "kind": "Value", "metadata": {"name": "values"},
+                        "namespaceSelector": [{"name": d["metadata"]["name"], "labels": d["metadata"].get("labels") or {}}
+                                              for d in built if d.get("kind") == "Namespace"]}, open(values, "w"))
+        args += ["--resource", res_dir, "--values-file", values]
         out = subprocess.run(args, capture_output=True, text=True)
 
     print(f"{tenant}: {len(resources)} workloads, {len(policies)} policies, {len(exceptions)} exceptions")

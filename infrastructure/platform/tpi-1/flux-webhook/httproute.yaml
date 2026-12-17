@@ -1,0 +1,29 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: flux-webhook
+  namespace: flux-system
+  labels:
+    homelab.wahoo.li/exposure: public
+  annotations:
+    external-dns.alpha.kubernetes.io/cloudflare-proxied: "false"
+spec:
+  parentRefs:
+  - name: envoy-gw
+    namespace: envoy-gateway-system
+  hostnames:
+  - "${repository_webhook_host}"
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /hook/
+    filters:
+    - type: RequestMirror
+      requestMirror:
+        backendRef:
+          name: flux-webhook-nas
+          port: 80
+    backendRefs:
+    - name: webhook-receiver
+      port: 80
