@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base/flux-discord-alerts
+patches:
+- target:
+    kind: Alert
+    name: discord-alert-.*
+  patch: |-
+    - op: add
+      path: /spec/eventMetadata
+      value:
+        cluster: tpi-1

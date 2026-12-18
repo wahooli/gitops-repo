@@ -7,6 +7,8 @@ spec:
   providerRef:
     name: discord-provider
   eventSeverity: info
+  exclusionList:
+  - "^dependency '[^']+' is not ready"
   eventSources:
   - kind: HelmRelease
     name: '*'

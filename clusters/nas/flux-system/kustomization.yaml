@@ -30,7 +30,7 @@ patches:
 - patch: |
     - op: add
       path: /spec/template/spec/containers/0/args/-
-      value: --rate-limit-interval=0m1s
+      value: --rate-limit-interval=1m
     - op: add
       path: /spec/template/spec/containers/0/args/-
       value: --concurrent=6
@@ -64,6 +64,12 @@ patches:
     - op: add
       path: /spec/template/spec/containers/0/args/-
       value: --default-service-account=kustomize-controller
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --feature-gates=CancelHealthCheckOnNewRevision=true
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --requeue-dependency=10s
   target:
     kind: Deployment
     name: kustomize-controller
@@ -71,6 +77,9 @@ patches:
     - op: add
       path: /spec/template/spec/containers/0/args/-
       value: --default-service-account=helm-controller
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --requeue-dependency=10s
   target:
     kind: Deployment
     name: helm-controller
