@@ -7,6 +7,8 @@ spec:
   providerRef:
     name: discord-provider
   eventSeverity: error
+  exclusionList:
+  - "context canceled"
   eventSources:
   - kind: Kustomization
     name: '*'

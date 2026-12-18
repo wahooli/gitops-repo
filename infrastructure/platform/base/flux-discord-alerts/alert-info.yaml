@@ -8,6 +8,7 @@ spec:
     name: discord-provider
   eventSeverity: info
   exclusionList:
+  - "context canceled"
   - "^dependency '[^']+' is not ready"
   eventSources:
   - kind: HelmRelease
