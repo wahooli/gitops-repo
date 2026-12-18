@@ -113,6 +113,8 @@ def render_helmrelease(hr, objects, repos, workdir):
     url = repo["url"]
     ref = f'{url.rstrip("/")}/{chart["chart"]}' if url.startswith("oci://") else chart["chart"]
     args = ["helm", "template", release, ref, "-n", namespace]
+    if any((spec.get(action) or {}).get("disableSchemaValidation") for action in ("install", "upgrade")):
+        args.append("--skip-schema-validation")
     if not url.startswith("oci://"):
         args += ["--repo", url]
     version = chart.get("version", "")

@@ -20,8 +20,11 @@ spec:
   interval: 5m
   install:
     timeout: 10m
+    disableSchemaValidation: true
     remediation:
       retries: -1
+  upgrade:
+    disableSchemaValidation: true
   valuesFrom:
   - kind: ConfigMap
     name: immich-values
