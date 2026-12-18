@@ -8,3 +8,4 @@ spec:
   address: https://github.com/wahooli/gitops-repo
   secretRef:
     name: github-status-token
+  commitStatusExpr: "(has(event.metadata.cluster) ? event.metadata.cluster : 'flux') + '/' + event.involvedObject.name"

@@ -8,6 +8,5 @@ spec:
     name: github-status
   eventSources:
   - kind: Kustomization
-    name: flux-system
-  - kind: HelmRelease
-    name: flux-system
+    name: "*"
+    namespace: flux-system
