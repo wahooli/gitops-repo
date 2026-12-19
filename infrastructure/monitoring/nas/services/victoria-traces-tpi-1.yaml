@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    service.cilium.io/global: "true"
+  name: victoria-traces-tpi-1
+  namespace: monitoring
+spec:
+  ports:
+  - name: http
+    port: 10428
+    protocol: TCP
+    targetPort: 10428
+  type: ClusterIP

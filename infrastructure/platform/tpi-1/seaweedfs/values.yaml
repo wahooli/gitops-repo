@@ -73,8 +73,13 @@ postUp:
   - name: forgejo-s3-data
     replication: "001"
   - name: zot-registry
+  - name: box-backups
+    replication: "001"
 
 filer:
+  global:
+    labels:
+      homelab.wahoo.li/tenant-peer: "true"
   service:
     lb:
       annotations:

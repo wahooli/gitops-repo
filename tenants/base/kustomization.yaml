@@ -8,3 +8,4 @@ resources:
 - ciliumclusterwidenetworkpolicy.yaml
 - gateway.yaml
 - sync.yaml
+- telemetry.yaml

@@ -39,3 +39,9 @@ datasources:
   # <string> Sets the pre-selected datasource for new panels.
   # You can set only one default data source per organization.
   isDefault: false
+- name: VictoriaTraces
+  type: jaeger
+  uid: victoria-traces
+  url: http://vmauth-traces-read-proxy.monitoring.svc.cluster.local.:10428/select/jaeger
+  access: proxy
+  isDefault: false

@@ -1,0 +1,40 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: tenant-monitoring-guardrails
+  annotations:
+    policies.kyverno.io/title: Tenant Monitoring Guardrails
+    policies.kyverno.io/category: Multi-Tenancy
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Scrape and rule objects are not allowed in tenant namespaces, whoever
+      creates them. vmagent and vmalert pick them up from every namespace, and
+      their relabelings can point the platform's scraper at any address or
+      forge platform series. Tenants send metrics through their own VMAuth.
+spec:
+  validationActions: [Deny, Audit]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - key: homelab.wahoo.li/tenant
+        operator: Exists
+    resourceRules:
+    - apiGroups: ["monitoring.coreos.com"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["podmonitors", "servicemonitors", "probes", "prometheusrules"]
+    - apiGroups: ["monitoring.coreos.com"]
+      apiVersions: ["v1alpha1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["scrapeconfigs"]
+    - apiGroups: ["operator.victoriametrics.com"]
+      apiVersions: ["v1beta1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["vmpodscrapes", "vmservicescrapes", "vmstaticscrapes", "vmnodescrapes", "vmprobes", "vmscrapeconfigs", "vmrules"]
+  validations:
+  - expression: "false"
+    message: Scrape and rule objects are not allowed in tenant namespaces; send metrics through the tenant's VMAuth.

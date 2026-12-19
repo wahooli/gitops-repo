@@ -323,6 +323,15 @@ log:
   # optional: obfuscate log output (replace all alphanumeric characters with *) for user sensitive data like request domains or responses to increase privacy. Default: false
   privacy: false
 
+# optional: leave queries out of the query log (they're still resolved, blocked and counted in metrics).
+# Entries: exact domain, *.wildcard or /regex/; matched lowercase, without the trailing dot.
+# Example: the LG TV retried these blocked names every few seconds until its own hosts file took them over.
+# queryLog:
+#  ignore:
+#    domains:
+#    - fi.tv.wiselg.com
+#    - fi.lgeapi.com
+
 # optional: add EDE error codes to dns response
 ede:
   # enabled if true, Default: false

@@ -14,6 +14,25 @@ spec:
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: envoy-gateway-system
         k8s:gateway.envoyproxy.io/owning-gateway-name: envoy-gw-${tenant_name}
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: cnpg-system
+        k8s:app.kubernetes.io/name: cloudnative-pg
+    toPorts:
+    - ports:
+      - port: "8000"
+        protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: clickhouse-operator
+        k8s:app.kubernetes.io/name: altinity-clickhouse-operator
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: grafana
+        k8s:app.kubernetes.io/name: grafana
+    toPorts:
+    - ports:
+      - port: "8123"
+        protocol: TCP
   ingressDeny:
   - fromEndpoints:
     - matchExpressions:
@@ -24,6 +43,15 @@ spec:
         values:
         - ${tenant_name}
         - envoy-gateway-system
+      - key: k8s:homelab.wahoo.li/tenant-peer
+        operator: DoesNotExist
+    - matchExpressions:
+      - key: k8s:io.cilium.k8s.namespace.labels.homelab.wahoo.li/tenant
+        operator: Exists
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: NotIn
+        values:
+        - ${tenant_name}
   egress:
   - toEndpoints:
     - matchLabels:
@@ -52,6 +80,31 @@ spec:
         protocol: TCP
       - port: "443"
         protocol: TCP
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: monitoring
+        k8s:app.kubernetes.io/name: vmauth
+        k8s:app.kubernetes.io/instance: tenant-${tenant_name}
+    toPorts:
+    - ports:
+      - port: "8427"
+        protocol: TCP
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: seaweedfs
+        k8s:app.kubernetes.io/name: seaweedfs-filer
+    toPorts:
+    - ports:
+      - port: "8333"
+        protocol: TCP
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: default
+        k8s:app.kubernetes.io/instance: mail-relay
+    toPorts:
+    - ports:
+      - port: "587"
+        protocol: TCP
   egressDeny:
   - toEndpoints:
     - matchExpressions:
@@ -62,6 +115,15 @@ spec:
         values:
         - ${tenant_name}
         - kube-system
+      - key: k8s:homelab.wahoo.li/tenant-peer
+        operator: DoesNotExist
+    - matchExpressions:
+      - key: k8s:io.cilium.k8s.namespace.labels.homelab.wahoo.li/tenant
+        operator: Exists
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: NotIn
+        values:
+        - ${tenant_name}
   - toCIDRSet:
     - cidr: 10.0.0.0/8
     - cidr: 100.64.0.0/10

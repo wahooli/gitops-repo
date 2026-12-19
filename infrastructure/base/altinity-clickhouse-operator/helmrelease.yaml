@@ -1,0 +1,27 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: base-altinity-clickhouse-operator
+  namespace: flux-system
+  annotations:
+    homelab.wahoo.li/base-helmrelease: altinity-clickhouse-operator
+spec:
+  releaseName: base-altinity-clickhouse-operator
+  targetNamespace: clickhouse-operator
+  chart:
+    spec:
+      chart: altinity-clickhouse-operator
+      sourceRef:
+        kind: HelmRepository
+        name: altinity
+        namespace: flux-system
+      interval: 24h
+  install:
+    remediation:
+      retries: -1
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  values:
+    crdHook:
+      enabled: false

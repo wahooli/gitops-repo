@@ -1,0 +1,17 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAuth
+metadata:
+  name: traces-read-proxy
+  namespace: monitoring
+spec:
+  port: "10428"
+  unauthorizedUserAccessSpec:
+    url_map:
+    - src_paths:
+      - "/select/.*"
+      load_balancing_policy: first_available
+      retry_status_codes:
+      - 503
+      url_prefix:
+      - http://victoria-traces-nas.monitoring.svc.cluster.local.:10428
+      - http://victoria-traces-tpi-1.monitoring.svc.cluster.local.:10428

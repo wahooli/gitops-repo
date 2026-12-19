@@ -1,0 +1,22 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cnpg-system--plugin-barman-cloud
+  namespace: flux-system
+spec:
+  dependsOn:
+  - name: cert-manager--cert-manager
+    namespace: flux-system
+  - name: cnpg-system--cloudnative-pg
+    namespace: flux-system
+  releaseName: plugin-barman-cloud
+  interval: 10m
+  chart:
+    spec:
+      version: "0.9.0" # {"$imagepolicy": "flux-system:plugin-barman-cloud:tag"}
+  values:
+    resources:
+      requests:
+        memory: 64Mi
+      limits:
+        memory: 256Mi

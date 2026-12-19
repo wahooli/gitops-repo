@@ -1,0 +1,44 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: base-victoria-traces-agent
+  namespace: flux-system
+  annotations:
+    homelab.wahoo.li/base-helmrelease: victoria-traces-agent
+spec:
+  releaseName: base-victoria-traces-agent
+  targetNamespace: monitoring
+  chart:
+    spec:
+      chart: victoria-traces-agent
+      sourceRef:
+        kind: HelmRepository
+        name: victoria-metrics
+        namespace: flux-system
+      interval: 24h
+  install:
+    remediation:
+      retries: -1
+  values:
+    fullnameOverride: vtagent-global-write
+    remoteWrite:
+    - url: http://victoria-traces-tpi-1.monitoring.svc.cluster.local.:10428
+    - url: http://victoria-traces-nas.monitoring.svc.cluster.local.:10428
+    maxDiskUsagePerURL: 1GiB
+    podSecurityContext:
+      enabled: true
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 2000
+    service:
+      clusterIP: ""
+      annotations:
+        service.cilium.io/global: "true"
+        service.cilium.io/shared: "true"
+        service.cilium.io/affinity: "local"
+    resources:
+      requests:
+        memory: 64Mi
+      limits:
+        memory: 256Mi

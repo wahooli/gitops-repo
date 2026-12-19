@@ -20,6 +20,10 @@ rules:
   - pods/log
   - resourcequotas
   verbs: [get, list, watch]
+- apiGroups: [""]
+  resources:
+  - events
+  verbs: [create, update, patch]
 - apiGroups: [apps]
   resources:
   - daemonsets
@@ -76,3 +80,42 @@ rules:
   resources:
   - helmcharts
   verbs: [get, list, watch]
+- apiGroups: [policy]
+  resources:
+  - poddisruptionbudgets
+  verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [postgresql.cnpg.io]
+  resources:
+  - backups
+  - clusters
+  - databases
+  - poolers
+  - scheduledbackups
+  verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [barmancloud.cnpg.io]
+  resources:
+  - objectstores
+  verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [jetstream.nats.io]
+  resources:
+  - accounts
+  - accounts/status
+  - consumers
+  - consumers/status
+  - keyvalues
+  - keyvalues/status
+  - objectstores
+  - objectstores/status
+  - streams
+  - streams/status
+  - streamtemplates
+  - streamtemplates/status
+  verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [clickhouse.altinity.com]
+  resources:
+  - clickhouseinstallations
+  verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [clickhouse-keeper.altinity.com]
+  resources:
+  - clickhousekeeperinstallations
+  verbs: [get, list, watch, create, update, patch, delete]

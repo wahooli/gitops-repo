@@ -30,6 +30,11 @@ extraSecretMounts:
   defaultMode: 0440
   mountPath: /etc/secrets/auth_generic_oauth
   readOnly: true
+envFromSecrets:
+- name: grafana-tenant-datasources
+  optional: true
+podLabels:
+  homelab.wahoo.li/tenant-peer: "true"
 grafana.ini:
   log:
     mode: console
@@ -66,6 +71,7 @@ grafana.ini:
 plugins:
 - https://github.com/VictoriaMetrics/victoriametrics-datasource/releases/download/v0.23.3/victoriametrics-metrics-datasource-v0.23.3.zip;victoriametrics-datasource
 - https://github.com/VictoriaMetrics/victorialogs-datasource/releases/download/v0.26.3/victoriametrics-logs-datasource-v0.26.3.zip;victoriametrics-logs-datasource
+- grafana-clickhouse-datasource 4.26.0
 resources:
   requests:
     memory: 512Mi

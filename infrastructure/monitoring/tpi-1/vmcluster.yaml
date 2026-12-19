@@ -148,6 +148,7 @@ spec:
       pullPolicy: IfNotPresent
     extraArgs:
       loggerFormat: json
+      opentelemetry.usePrometheusNaming: "true"
     affinity:
       nodeAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:

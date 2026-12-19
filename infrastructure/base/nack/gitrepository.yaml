@@ -1,0 +1,13 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: nack
+  namespace: flux-system
+spec:
+  interval: 48h
+  url: https://github.com/nats-io/nack.git
+  ignore: |
+    /*
+    !/deploy
+    /deploy/*
+    !/deploy/crds.yml
