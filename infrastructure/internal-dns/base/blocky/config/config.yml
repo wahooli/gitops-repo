@@ -123,6 +123,14 @@ blocking:
       *.ueiwsp.com
       discovery.meethue.com
       /^([a-z0-9-]+-)?(ngfts|snu|su|su-ssl|nsu|snu-dev|su-dev)\.lge\.com$/
+    # TV network only: no reverse lookups into the other networks (LG's device detection resolves what it discovers)
+    tv:
+    - |
+      *.255.168.192.in-addr.arpa
+      *.254.168.192.in-addr.arpa
+      *.253.168.192.in-addr.arpa
+      *.252.168.192.in-addr.arpa
+      *.251.168.192.in-addr.arpa
     playstation:
     - |
       *.playstation.net
@@ -184,6 +192,7 @@ blocking:
     - ads
     - iot
     - lgtv
+    - tv
     ${not_cidr}:
     - not
     192.168.255.201:
