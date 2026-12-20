@@ -22,8 +22,8 @@ spec:
   values:
     fullnameOverride: vtagent-global-write
     remoteWrite:
-    - url: http://victoria-traces-tpi-1.monitoring.svc.cluster.local.:10428
-    - url: http://victoria-traces-nas.monitoring.svc.cluster.local.:10428
+    - url: http://victoria-traces-tpi-1.monitoring.svc.cluster.local.:10428/insert/opentelemetry/v1/traces
+    - url: http://victoria-traces-nas.monitoring.svc.cluster.local.:10428/insert/opentelemetry/v1/traces
     maxDiskUsagePerURL: 1GiB
     podSecurityContext:
       enabled: true
