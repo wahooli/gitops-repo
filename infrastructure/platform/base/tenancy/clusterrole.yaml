@@ -70,6 +70,12 @@ rules:
   resources:
   - networkpolicies
   verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [image.toolkit.fluxcd.io]
+  resources:
+  - imagepolicies
+  - imagerepositories
+  - imageupdateautomations
+  verbs: [get, list, watch, create, update, patch, delete]
 - apiGroups: [keda.sh]
   resources:
   - scaledjobs

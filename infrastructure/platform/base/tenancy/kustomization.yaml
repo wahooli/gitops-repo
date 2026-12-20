@@ -11,3 +11,4 @@ resources:
 - validatingpolicy-tenant-envoy.yaml
 - validatingpolicy-tenant-keda.yaml
 - validatingpolicy-tenant-networkpolicy.yaml
+- validatingpolicy-tenant-image.yaml

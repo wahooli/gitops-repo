@@ -1,0 +1,64 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: tenant-image-guardrails
+  annotations:
+    policies.kyverno.io/title: Tenant Image Automation Guardrails
+    policies.kyverno.io/category: Multi-Tenancy
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      image-reflector-controller polls the registry an ImageRepository names,
+      from its own network position. In a tenant namespace an ImageRepository
+      may only name a registry pods may pull from (restrict-image-registries'
+      list), over TLS, without a cloud identity, a proxy or access granted to
+      other namespaces. ImagePolicies and ImageUpdateAutomations may only
+      reference their own namespace.
+spec:
+  validationActions: [Deny, Audit]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - key: homelab.wahoo.li/tenant
+        operator: Exists
+    resourceRules:
+    - apiGroups: ["image.toolkit.fluxcd.io"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["imagepolicies", "imagerepositories", "imageupdateautomations"]
+  variables:
+  - name: ns
+    expression: object.metadata.namespace
+  - name: allowedRegistries
+    expression: >-
+      [
+        'index.docker.io',
+        'ghcr.io',
+        'quay.io',
+        'gcr.io',
+        'registry.k8s.io',
+        'reg.kyverno.io',
+        'lscr.io',
+        'code.forgejo.org',
+        'registry.${domain_wahoo_li:=wahoo.li}',
+        'registry.${domain_absolutist_it:=absolutist.it}'
+      ]
+  validations:
+  - expression: >-
+      object.kind != 'ImageRepository' ||
+      (isImage(object.spec.image) && image(object.spec.image).registry() in variables.allowedRegistries)
+    messageExpression: "'Tenant ImageRepositories may only name these registries: ' + variables.allowedRegistries.join(', ') + '.'"
+  - expression: >-
+      object.kind != 'ImageRepository' ||
+      (!object.spec.?insecure.orValue(false) &&
+       object.spec.?provider.orValue('generic') == 'generic' &&
+       !has(object.spec.proxySecretRef) &&
+       !has(object.spec.accessFrom))
+    message: Tenant ImageRepositories can't be insecure, use a cloud provider's identity, a proxy, or accessFrom.
+  - expression: >-
+      object.spec.?imageRepositoryRef.?namespace.orValue(variables.ns) == variables.ns &&
+      object.spec.?sourceRef.?namespace.orValue(variables.ns) == variables.ns
+    message: Tenant image automation may only reference objects in its own namespace.
