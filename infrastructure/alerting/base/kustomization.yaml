@@ -17,7 +17,6 @@ resources:
 - rules/node/filesystem.yaml
 - rules/kyverno/policy-enforcement.yaml
 - rules/log-count.yaml
-- rules/envoy-gateway/envoy-logs.yaml
 - rules/envoy-gateway/access-logs.yaml
 - rules/victoriametrics/cluster.yaml
 - rules/victoriametrics/health.yaml
