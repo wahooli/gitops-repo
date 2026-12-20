@@ -1,0 +1,71 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: tenant-keda-guardrails
+  annotations:
+    policies.kyverno.io/title: Tenant KEDA Guardrails
+    policies.kyverno.io/category: Multi-Tenancy
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      KEDA's operator sends requests to whatever a trigger names, from its own
+      network position. In a tenant namespace, ScaledObjects and ScaledJobs may
+      only use the prometheus, nats-jetstream, cpu, memory and cron triggers.
+      A prometheus trigger reads only the tenant's own VictoriaMetrics account
+      through the read proxy, and a nats-jetstream trigger only a Service in
+      the tenant namespace. No trigger may use authenticationRef, because an
+      auth object can override a trigger's endpoint, or read a setting from
+      the environment.
+spec:
+  validationActions: [Deny, Audit]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - key: homelab.wahoo.li/tenant
+        operator: Exists
+    resourceRules:
+    - apiGroups: ["keda.sh"]
+      apiVersions: ["v1alpha1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["scaledjobs", "scaledobjects"]
+  variables:
+  - name: triggers
+    expression: object.spec.?triggers.orValue([])
+  - name: labels
+    expression: namespaceObject.metadata.?labels.orValue({})
+  - name: account
+    expression: >-
+      'homelab.wahoo.li/vm-account' in variables.labels &&
+      variables.labels['homelab.wahoo.li/vm-account'].matches('^account-[0-9]+$') ?
+      variables.labels['homelab.wahoo.li/vm-account'].replace('account-', '') : ''
+  - name: prometheusURL
+    expression: >-
+      '^http://vmauth-read-proxy\\.monitoring\\.svc\\.cluster\\.local\\.?:8427/select/' + variables.account + '/prometheus/?$'
+  - name: natsEndpoint
+    expression: >-
+      '^[a-z0-9]([-a-z0-9]*[a-z0-9])?\\.' + object.metadata.namespace + '\\.svc(\\.cluster\\.local)?\\.?:[0-9]+$'
+  validations:
+  - expression: variables.triggers.all(t, t.type in ['prometheus', 'nats-jetstream', 'cpu', 'memory', 'cron'])
+    message: Tenant KEDA triggers may only be prometheus, nats-jetstream, cpu, memory or cron.
+  - expression: variables.triggers.all(t, !has(t.authenticationRef))
+    message: Tenant KEDA triggers can't use authenticationRef; the allowed triggers need no credentials.
+  - expression: variables.triggers.all(t, !t.?metadata.orValue({}).exists(k, k.endsWith('FromEnv')))
+    message: Tenant KEDA trigger settings can't be read from the environment (*FromEnv).
+  - expression: >-
+      variables.triggers.filter(t, t.type == 'prometheus').all(t,
+        t.?metadata.orValue({}).all(k, k in ['serverAddress', 'query', 'threshold', 'activationThreshold', 'ignoreNullValues', 'timeout']) &&
+        variables.account != '' &&
+        t.?metadata.?serverAddress.orValue('').matches(variables.prometheusURL))
+    messageExpression: >-
+      'Tenant prometheus triggers must read http://vmauth-read-proxy.monitoring.svc.cluster.local:8427/select/' +
+      variables.account + '/prometheus and may only set serverAddress, query, threshold, activationThreshold, ignoreNullValues and timeout.'
+  - expression: >-
+      variables.triggers.filter(t, t.type == 'nats-jetstream').all(t,
+        t.?metadata.orValue({}).all(k, k in ['natsServerMonitoringEndpoint', 'account', 'stream', 'consumer', 'lagThreshold', 'activationLagThreshold', 'useHttps']) &&
+        t.?metadata.?natsServerMonitoringEndpoint.orValue('').matches(variables.natsEndpoint))
+    messageExpression: >-
+      'Tenant nats-jetstream triggers must name a Service in ' + object.metadata.namespace +
+      ' as natsServerMonitoringEndpoint (<service>.' + object.metadata.namespace + '.svc.cluster.local:<port>).'

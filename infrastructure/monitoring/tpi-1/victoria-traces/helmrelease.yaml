@@ -1,0 +1,14 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: monitoring--victoria-traces
+  namespace: flux-system
+spec:
+  releaseName: victoria-traces
+  interval: 10m
+  chart:
+    spec:
+      version: "0.1.13" # {"$imagepolicy": "flux-system:victoria-traces-single:tag"}
+  values:
+    server:
+      fullnameOverride: victoria-traces-tpi-1

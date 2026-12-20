@@ -41,6 +41,12 @@ reportsController:
         resources: ["httproutes", "grpcroutes", "tlsroutes", "tcproutes", "udproutes"]
       - apiGroups: ["rbac.authorization.k8s.io"]
         resources: ["rolebindings"]
+      - apiGroups: ["policy"]
+        resources: ["poddisruptionbudgets"]
+      - apiGroups: ["monitoring.coreos.com"]
+        resources: ["podmonitors", "servicemonitors", "probes", "prometheusrules", "scrapeconfigs"]
+      - apiGroups: ["operator.victoriametrics.com"]
+        resources: ["vmpodscrapes", "vmservicescrapes", "vmstaticscrapes", "vmnodescrapes", "vmprobes", "vmscrapeconfigs", "vmrules"]
 features:
   # Every Kyverno webhook fails open, so an unavailable admission controller can't
   # block pod creation on a single-node cluster. Whether a violation blocks is still

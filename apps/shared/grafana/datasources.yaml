@@ -8,7 +8,7 @@ datasources:
   isDefault: true
   jsonData: {}
 - name: VictoriaMetrics - read-proxy
-  type: victoriametrics-datasource
+  type: victoriametrics-metrics-datasource
   uid: P43426240ED93BD1D
   url: http://vmauth-read-proxy.monitoring.svc.cluster.local.:8427/select/0/prometheus/
   access: proxy
@@ -38,4 +38,10 @@ datasources:
   url: http://vlsingle-long-term-nas.logging.svc.cluster.local.:9428
   # <string> Sets the pre-selected datasource for new panels.
   # You can set only one default data source per organization.
+  isDefault: false
+- name: VictoriaTraces
+  type: jaeger
+  uid: victoria-traces
+  url: http://vmauth-traces-read-proxy.monitoring.svc.cluster.local.:10428/select/jaeger
+  access: proxy
   isDefault: false

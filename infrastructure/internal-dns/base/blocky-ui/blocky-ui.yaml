@@ -1,0 +1,18 @@
+servers:
+  nas:
+    name: nas
+    url: http://blocky-nas.internal-dns.svc.cluster.local.:4000
+    logs:
+      source: victorialogs
+      hostname: blocky-nas
+  tpi-1:
+    name: tpi-1
+    url: http://blocky-tpi-1.internal-dns.svc.cluster.local.:4000
+    logs:
+      source: victorialogs
+      hostname: blocky-tpi-1
+logSources:
+  victorialogs:
+    type: console
+    consoleProvider: victorialogs
+    target: http://vmauth-read-proxy.logging.svc.cluster.local.:9428

@@ -1,0 +1,21 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: base-plugin-barman-cloud
+  namespace: flux-system
+  annotations:
+    homelab.wahoo.li/base-helmrelease: plugin-barman-cloud
+spec:
+  releaseName: base-plugin-barman-cloud
+  targetNamespace: cnpg-system
+  chart:
+    spec:
+      chart: plugin-barman-cloud
+      sourceRef:
+        kind: HelmRepository
+        name: cloudnative-pg
+        namespace: flux-system
+      interval: 24h
+  install:
+    remediation:
+      retries: -1

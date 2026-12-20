@@ -41,6 +41,18 @@ spec:
     kind: StatefulSet
     name: vmstorage-short-term-tpi-1
     namespace: monitoring
+  - apiVersion: apps/v1
+    kind: StatefulSet
+    name: victoria-traces-tpi-1
+    namespace: monitoring
+  - apiVersion: apps/v1
+    kind: StatefulSet
+    name: vtagent-global-write
+    namespace: monitoring
+  - apiVersion: apps/v1
+    kind: Deployment
+    name: vmauth-traces-read-proxy
+    namespace: monitoring
   postBuild:
     substituteFrom:
     - kind: Secret

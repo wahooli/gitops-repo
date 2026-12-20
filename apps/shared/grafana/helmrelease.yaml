@@ -9,8 +9,12 @@ spec:
   targetNamespace: grafana
   chart:
     spec:
-      version: "8.8.2"
+      version: "15.5.0" # {"$imagepolicy": "flux-system:grafana-helm-chart:tag"}
   valuesFrom:
   - kind: ConfigMap
     name: grafana-values
+    valuesKey: values-shared.yaml
+  - kind: ConfigMap
+    name: grafana-values
+    optional: true
     valuesKey: values.yaml

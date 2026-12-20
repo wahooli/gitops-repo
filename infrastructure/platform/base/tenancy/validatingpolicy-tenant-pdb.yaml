@@ -1,0 +1,33 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: tenant-pdb-guardrails
+  annotations:
+    policies.kyverno.io/title: Tenant PodDisruptionBudget Guardrails
+    policies.kyverno.io/category: Multi-Tenancy
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      A PodDisruptionBudget in a tenant namespace must allow at least one
+      disruption, so it can never block a node drain. This also covers the
+      PDBs operators create for tenant workloads.
+spec:
+  validationActions: [Deny, Audit]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - key: homelab.wahoo.li/tenant
+        operator: Exists
+    resourceRules:
+    - apiGroups: ["policy"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["poddisruptionbudgets"]
+  validations:
+  - expression: >-
+      !has(object.spec.minAvailable) && has(object.spec.maxUnavailable) &&
+      string(object.spec.maxUnavailable).matches('^[1-9][0-9]*%?$')
+    message: Tenant PodDisruptionBudgets must set maxUnavailable to at least 1 (or 1%) and no minAvailable.

@@ -1,0 +1,24 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAuth
+metadata:
+  name: tenant-${tenant_name}
+  namespace: monitoring
+spec:
+  port: "8427"
+  podMetadata:
+    labels:
+      homelab.wahoo.li/tenant-peer: "true"
+  unauthorizedUserAccessSpec:
+    url_map:
+    - src_paths:
+      - "/v1/metrics"
+      url_prefix:
+      - ${tenant_metrics_url}/insert/${tenant_vm_account_id}/opentelemetry
+    - src_paths:
+      - "/api/v1/write"
+      url_prefix:
+      - ${tenant_metrics_url}/insert/${tenant_vm_account_id}/prometheus
+    - src_paths:
+      - "/v1/traces"
+      url_prefix:
+      - http://vtagent-global-write.monitoring.svc.cluster.local.:10429/insert/opentelemetry

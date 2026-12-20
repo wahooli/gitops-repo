@@ -1,0 +1,26 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: envoy-gateway-access-logs
+  namespace: alerting
+  labels:
+    victoriametrics.com/rule-type: vlogs
+spec:
+  groups:
+  - name: envoy-gateway-access-logs
+    type: vlogs
+    rules:
+    - alert: GatewayServerErrors
+      annotations:
+        description: "{{$labels.gateway}} on {{$labels.clustername}} answered {{$value}} requests to {{$labels.vhost}} with {{$labels.status}} in 5 minutes"
+        summary: "HTTP {{$labels.status}} from {{$labels.vhost}}"
+      expr: >-
+        _time:5m kubernetes.pod_namespace:="envoy-gateway-system" kubernetes.container_name:="envoy" status:~"^5"
+        gateway:in("envoy-gw", "envoy-gw-ai", "envoy-gw-private", "envoy-gw-voice")
+        | stats by (clustername, gateway, vhost, status) count() as errors | filter errors:>0
+      labels:
+        severity: warning
+        explore_expression: >-
+          kubernetes.pod_namespace:="envoy-gateway-system" kubernetes.container_name:="envoy" status:~"^5"
+          gateway:in("envoy-gw", "envoy-gw-ai", "envoy-gw-private", "envoy-gw-voice")
+        timespan: 15m

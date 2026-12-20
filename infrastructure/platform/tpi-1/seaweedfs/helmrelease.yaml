@@ -1,0 +1,16 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: seaweedfs--seaweedfs
+  namespace: flux-system
+spec:
+  postRenderers:
+  - kustomize:
+      patches:
+      - target:
+          kind: StatefulSet
+          name: seaweedfs-filer
+        patch: |
+          - op: add
+            path: /spec/template/metadata/labels/homelab.wahoo.li~1tenant-peer
+            value: "true"

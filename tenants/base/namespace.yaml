@@ -4,6 +4,7 @@ metadata:
   name: ${tenant_name}
   labels:
     homelab.wahoo.li/tenant: ${tenant_name}
+    homelab.wahoo.li/vm-account: account-${tenant_vm_account_id}
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/enforce-version: latest
     pod-security.kubernetes.io/audit: restricted

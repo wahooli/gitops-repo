@@ -47,6 +47,26 @@ spec:
     kind: HelmRelease
     name: kserve--kserve-crd
     namespace: flux-system
+  - apiVersion: apps/v1
+    kind: Deployment
+    name: cloudnative-pg
+    namespace: cnpg-system
+  - apiVersion: apps/v1
+    kind: Deployment
+    name: plugin-barman-cloud
+    namespace: cnpg-system
+  - apiVersion: apps/v1
+    kind: Deployment
+    name: altinity-clickhouse-operator
+    namespace: clickhouse-operator
+  - apiVersion: kustomize.toolkit.fluxcd.io/v1
+    kind: Kustomization
+    name: nack-crds
+    namespace: flux-system
+  - apiVersion: apps/v1
+    kind: Deployment
+    name: trust-manager
+    namespace: cert-manager
   postBuild:
     substituteFrom:
     - kind: Secret

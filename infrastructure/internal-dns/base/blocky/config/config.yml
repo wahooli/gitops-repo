@@ -307,8 +307,6 @@ ports:
   dns: 53
   # optional: Port(s) and bind ip address(es) for DoT (DNS-over-TLS) listener. Example: 853, 127.0.0.1:853
   tls: 853
-  # optional: Port(s) and optional bind ip address(es) to serve HTTPS used for prometheus metrics, pprof, REST API, DoH... If you wish to specify a specific IP, you can do so such as 192.168.0.1:443. Example: 443, :443, 127.0.0.1:443,[::1]:443
-  https: 443
   # optional: Port(s) and optional bind ip address(es) to serve HTTP used for prometheus metrics, pprof, REST API, DoH... If you wish to specify a specific IP, you can do so such as 192.168.0.1:4000. Example: 4000, :4000, 127.0.0.1:4000,[::1]:4000
   http: 4000
 
@@ -323,6 +321,15 @@ log:
   # optional: obfuscate log output (replace all alphanumeric characters with *) for user sensitive data like request domains or responses to increase privacy. Default: false
   privacy: false
 
+# optional: leave queries out of the query log (they're still resolved, blocked and counted in metrics).
+# Entries: exact domain, *.wildcard or /regex/; matched lowercase, without the trailing dot.
+# Example: the LG TV retried these blocked names every few seconds until its own hosts file took them over.
+# queryLog:
+#  ignore:
+#    domains:
+#    - fi.tv.wiselg.com
+#    - fi.lgeapi.com
+
 # optional: add EDE error codes to dns response
 ede:
   # enabled if true, Default: false
@@ -336,3 +343,6 @@ ecs:
   forward: false
   ipv4Mask: 32
   ipv6Mask: 128
+
+statistics:
+  enable: true

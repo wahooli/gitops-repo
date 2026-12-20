@@ -7,3 +7,4 @@ resources:
 - cluster-issuer-selfsigned.yaml
 - cluster-issuer-staging.yaml
 - clustermesh-issuer.yaml
+- trust-bundle.yaml
