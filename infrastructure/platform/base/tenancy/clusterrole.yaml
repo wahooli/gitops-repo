@@ -62,6 +62,15 @@ rules:
   - grpcroutes
   - httproutes
   verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [gateway.envoyproxy.io]
+  resources:
+  - backendtrafficpolicies
+  verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [keda.sh]
+  resources:
+  - scaledjobs
+  - scaledobjects
+  verbs: [get, list, watch, create, update, patch, delete]
 - apiGroups: [kustomize.toolkit.fluxcd.io]
   resources:
   - kustomizations

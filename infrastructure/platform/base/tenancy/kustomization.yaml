@@ -8,3 +8,5 @@ resources:
 - validatingpolicy-tenant-services.yaml
 - validatingpolicy-tenant-monitoring.yaml
 - validatingpolicy-tenant-pdb.yaml
+- validatingpolicy-tenant-envoy.yaml
+- validatingpolicy-tenant-keda.yaml

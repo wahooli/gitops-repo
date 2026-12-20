@@ -33,6 +33,14 @@ spec:
     - ports:
       - port: "8123"
         protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: keda
+        k8s:app.kubernetes.io/name: keda-operator
+    toPorts:
+    - ports:
+      - port: "8222"
+        protocol: TCP
   ingressDeny:
   - fromEndpoints:
     - matchExpressions:
