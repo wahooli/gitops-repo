@@ -77,9 +77,6 @@ postUp:
     replication: "001"
 
 filer:
-  global:
-    labels:
-      homelab.wahoo.li/tenant-peer: "true"
   service:
     lb:
       annotations:

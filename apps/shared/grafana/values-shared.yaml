@@ -6,6 +6,7 @@ sidecar:
   datasources:
     enabled: true
     initDatasources: true
+    watchMethod: LIST
     label: grafana_datasource
     resource: configmap
   dashboards:
