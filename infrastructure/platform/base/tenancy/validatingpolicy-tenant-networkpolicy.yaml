@@ -1,0 +1,51 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: tenant-networkpolicy-guardrails
+  annotations:
+    policies.kyverno.io/title: Tenant NetworkPolicy Guardrails
+    policies.kyverno.io/category: Multi-Tenancy
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Cilium adds allow rules together, so a tenant NetworkPolicy may only add
+      traffic between pods of its own namespace. Every ingress and egress rule
+      names its peers, each only by podSelector: no namespaceSelector, no
+      ipBlock, and no label keys Cilium reserves or that name a namespace or
+      cluster. What leaves the namespace stays what the platform's policy
+      allows.
+spec:
+  validationActions: [Deny, Audit]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - key: homelab.wahoo.li/tenant
+        operator: Exists
+    resourceRules:
+    - apiGroups: ["networking.k8s.io"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["networkpolicies"]
+  variables:
+  - name: peers
+    expression: >-
+      object.spec.?ingress.orValue([]).map(r, r.?from.orValue([])) +
+      object.spec.?egress.orValue([]).map(r, r.?to.orValue([]))
+  - name: keys
+    expression: >-
+      variables.peers.map(ps, ps.map(p,
+        p.?podSelector.?matchLabels.orValue({}).map(k, k) +
+        p.?podSelector.?matchExpressions.orValue([]).map(e, e.key)))
+  validations:
+  - expression: variables.peers.all(ps, size(ps) > 0)
+    message: Tenant NetworkPolicy rules must name their peers (a rule without from or to allows everything).
+  - expression: variables.peers.all(ps, ps.all(p, has(p.podSelector) && !has(p.namespaceSelector) && !has(p.ipBlock)))
+    message: Tenant NetworkPolicy peers may only be podSelectors, without namespaceSelector or ipBlock.
+  - expression: >-
+      variables.keys.all(ks, ks.all(k, k.all(key,
+        !key.startsWith('k8s:') && !key.startsWith('reserved:') && !key.startsWith('io.cilium') &&
+        !key.contains('io.kubernetes.pod.namespace') && !key.startsWith('io.k8s.'))))
+    message: Tenant NetworkPolicy selectors can't use label keys that Cilium reserves or that name a namespace or cluster.

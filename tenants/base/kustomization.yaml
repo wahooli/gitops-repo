@@ -6,6 +6,7 @@ resources:
 - resourcequota.yaml
 - limitrange.yaml
 - ciliumclusterwidenetworkpolicy.yaml
+- ciliumclusterwidenetworkpolicy-intra.yaml
 - gateway.yaml
 - sync.yaml
 - telemetry.yaml
