@@ -4,6 +4,7 @@ resources:
 - namespace.yaml
 - ../../base/grafana
 - httproute.yaml
+- backend.yaml
 - vmservicescrape.yaml
 patches:
 - path: helmrelease.yaml

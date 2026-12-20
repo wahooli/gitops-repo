@@ -1,3 +1,4 @@
+hostname: blocky-tpi-1
 service:
   tpi-1:
     annotations:

@@ -1,0 +1,10 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: grafana
+  namespace: grafana
+spec:
+  endpoints:
+  - fqdn:
+      hostname: grafana.grafana.svc.cluster.local
+      port: 80

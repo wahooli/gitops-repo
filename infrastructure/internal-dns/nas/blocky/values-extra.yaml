@@ -1,3 +1,4 @@
+hostname: blocky-nas
 service:
   nas:
     annotations:

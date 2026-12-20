@@ -1,0 +1,4 @@
+service:
+  annotations:
+    service.cilium.io/global: "true"
+    service.cilium.io/affinity: remote

@@ -1,9 +1,14 @@
+service:
+  annotations:
+    service.cilium.io/global: "true"
+    service.cilium.io/affinity: local
 annotations:
   configmap.reloader.stakater.com/reload: grafana-orgs
 grafana.ini:
   auth.generic_oauth:
     org_attribute_path: groups
-    org_mapping: '["Grafana Admins:*:Admin", "Grafana Editors:*:Editor", "Grafana Viewers:*:Viewer"]'
+    org_mapping: '["Grafana Admins:*:Admin", "Grafana Editors:1:Editor", "Grafana Viewers:1:Viewer", "Grafana box Editors:2:Editor", "Grafana box Viewers:2:Viewer"]'
+    role_attribute_path: contains(groups, 'Grafana Admins') && 'Admin' || 'None'
 extraEmptyDirMounts:
 - name: provisioning-dashboards
   mountPath: /etc/grafana/provisioning/dashboards
