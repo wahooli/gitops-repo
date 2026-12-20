@@ -7,4 +7,5 @@ resources:
 - tpi-1-external-dns
 - unbound
 - blocky
+- blocky-ui
 - bind9-nas.svc.yaml

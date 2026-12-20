@@ -1,0 +1,7 @@
+servers:
+  nas:
+    name: nas
+    url: http://blocky-nas.internal-dns.svc.cluster.local.:4000
+  tpi-1:
+    name: tpi-1
+    url: http://blocky-tpi-1.internal-dns.svc.cluster.local.:4000

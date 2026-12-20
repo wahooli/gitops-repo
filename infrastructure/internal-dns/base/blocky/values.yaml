@@ -12,6 +12,19 @@ service:
       lbipam.cilium.io/ips: ${dns_ip_addr_1},${dns_ip_addr_2},8.8.8.8,8.8.4.4
       service.cilium.io/global: "true"
       service.cilium.io/affinity: local
+    ports:
+    - name: https
+      port: 443
+      protocol: TCP
+    - name: dns-udp
+      port: 53
+      protocol: UDP
+    - name: dns-tcp
+      port: 53
+      protocol: TCP
+    - name: dns-tls
+      port: 853
+      protocol: TCP
 persistence:
   config:
     enabled: true

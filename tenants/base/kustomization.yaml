@@ -9,3 +9,4 @@ resources:
 - gateway.yaml
 - sync.yaml
 - telemetry.yaml
+- grafana.yaml

@@ -1,0 +1,73 @@
+annotations:
+  configmap.reloader.stakater.com/reload: grafana-orgs
+grafana.ini:
+  auth.generic_oauth:
+    org_attribute_path: groups
+    org_mapping: '["Grafana Admins:*:Admin", "Grafana Editors:*:Editor", "Grafana Viewers:*:Viewer"]'
+extraEmptyDirMounts:
+- name: provisioning-dashboards
+  mountPath: /etc/grafana/provisioning/dashboards
+- name: tenant-dashboards-box
+  mountPath: /var/lib/grafana/tenant-dashboards/box
+extraContainerVolumes:
+- name: grafana-orgs
+  configMap:
+    name: grafana-orgs
+extraContainers: |
+  - name: grafana-orgs
+    image: "{{ .Values.sidecar.image.registry }}/{{ .Values.sidecar.image.repository }}:{{ .Values.sidecar.image.tag }}"
+    command: ["python", "/opt/grafana-orgs/orgs.py"]
+    env:
+    - name: GRAFANA_ORGS
+      value: '{"box": 2}'
+    - name: GRAFANA_API_USERNAME
+      valueFrom:
+        secretKeyRef:
+          name: grafana
+          key: admin-user
+    - name: GRAFANA_API_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: grafana
+          key: admin-password
+    - name: PYTHONDONTWRITEBYTECODE
+      value: "1"
+    securityContext:
+      {{- toYaml .Values.containerSecurityContext | nindent 4 }}
+    resources:
+      requests:
+        memory: 32Mi
+      limits:
+        memory: 64Mi
+    volumeMounts:
+    - name: grafana-orgs
+      mountPath: /opt/grafana-orgs
+      readOnly: true
+    - name: sc-datasources-volume
+      mountPath: /etc/grafana/provisioning/datasources
+    - name: provisioning-dashboards
+      mountPath: /etc/grafana/provisioning/dashboards
+  - name: grafana-sc-dashboard-box
+    image: "{{ .Values.sidecar.image.registry }}/{{ .Values.sidecar.image.repository }}:{{ .Values.sidecar.image.tag }}"
+    env:
+    - name: METHOD
+      value: WATCH
+    - name: LABEL
+      value: grafana_dashboard
+    - name: LABEL_VALUE
+      value: "1"
+    - name: RESOURCE
+      value: configmap
+    - name: NAMESPACE
+      value: box
+    - name: FOLDER
+      value: /var/lib/grafana/tenant-dashboards/box
+    - name: HEALTH_PORT
+      value: "8090"
+    securityContext:
+      {{- toYaml .Values.containerSecurityContext | nindent 4 }}
+    resources:
+      {{- toYaml .Values.sidecar.resources | nindent 4 }}
+    volumeMounts:
+    - name: tenant-dashboards-box
+      mountPath: /var/lib/grafana/tenant-dashboards/box

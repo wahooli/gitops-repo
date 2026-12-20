@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Renders every cluster's Flux Kustomization tree offline at the base commit and in the working tree,
-# and reports the clusters whose rendered objects differ and the HelmReleases those changes touch.
 set -euo pipefail
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
@@ -14,8 +12,6 @@ IGNORE_FILE="${IGNORE_FILE:-.e2eignore}"
 
 log() { echo "$*" >&2; }
 
-# Empty (a branch push), all-zero or unknown (a force-push) compares the whole branch with the default
-# branch, and on the default branch itself, where that is HEAD, with the previous commit.
 if [[ ! "$BASE_REF" =~ [^0] ]] || ! git rev-parse -q --verify "${BASE_REF}^{commit}" >/dev/null; then
   BASE_REF="origin/${HEAD_BRANCH}"
   if [[ $(git merge-base "$BASE_REF" HEAD) == $(git rev-parse HEAD) ]]; then
@@ -44,9 +40,6 @@ is_ignored() {
   return 1
 }
 
-# render_tree ROOT ENTRY OUT LABEL: builds the Flux Kustomization in ENTRY against the tree at ROOT, then every
-# Kustomization the build creates that reads the same source, and appends each object to OUT as a JSON line.
-# Kustomizations with any other source (another repository, a tenant's own repo) are left out.
 render_tree() {
   local root=$1 out=$3 label=$4 source="" n=0
   local -a queue=("$2")
@@ -88,8 +81,6 @@ render_tree() {
   done
 }
 
-# Objects are keyed by API group, kind, namespace and name, so an apiVersion bump alone is a change, not a
-# remove and an add. A HelmRelease counts as changed when it, a valuesFrom object or its chart source changed.
 DIFF_JQ='
   def key: (.apiVersion | split("/") | if length > 1 then .[0] + "/" else "" end) + .kind
            + "/" + (.metadata.namespace // "") + "/" + .metadata.name;

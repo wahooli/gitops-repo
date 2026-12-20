@@ -8,7 +8,7 @@ datasources:
   isDefault: true
   jsonData: {}
 - name: VictoriaMetrics - read-proxy
-  type: victoriametrics-datasource
+  type: victoriametrics-metrics-datasource
   uid: P43426240ED93BD1D
   url: http://vmauth-read-proxy.monitoring.svc.cluster.local.:8427/select/0/prometheus/
   access: proxy

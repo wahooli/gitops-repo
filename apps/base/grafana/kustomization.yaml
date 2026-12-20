@@ -3,3 +3,7 @@ kind: Kustomization
 resources:
 - helmrepository.yaml
 - helmrelease.yaml
+- imagerepository-grafana.yaml
+- imagerepository-grafana-helm-chart.yaml
+- imagepolicy-grafana.yaml
+- imagepolicy-grafana-helm-chart.yaml

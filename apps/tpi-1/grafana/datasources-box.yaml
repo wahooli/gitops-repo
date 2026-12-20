@@ -1,12 +1,14 @@
 apiVersion: 1
 datasources:
 - name: box - metrics
+  orgId: 2
   type: prometheus
   uid: tenant-box-metrics
   url: http://vmauth-read-proxy.monitoring.svc.cluster.local.:8427/select/1/prometheus/
   access: proxy
-  isDefault: false
+  isDefault: true
 - name: box - ClickHouse
+  orgId: 2
   type: grafana-clickhouse-datasource
   uid: tenant-box-clickhouse
   isDefault: false
@@ -17,3 +19,10 @@ datasources:
     username: bi
   secureJsonData:
     password: $__env{BOX_CLICKHOUSE_PASSWORD}
+- name: box - traces
+  orgId: 2
+  type: jaeger
+  uid: tenant-box-traces
+  url: http://vmauth-traces-read-proxy.monitoring.svc.cluster.local.:10428/select/jaeger
+  access: proxy
+  isDefault: false

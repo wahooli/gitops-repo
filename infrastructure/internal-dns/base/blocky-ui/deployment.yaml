@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blocky-ui
+  namespace: internal-dns
+  labels:
+    app.kubernetes.io/name: blocky-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: blocky-ui
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: blocky-ui
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: blocky-ui
+        image: ghcr.io/gabeduartem/blocky-ui:2.3.0 # {"$imagepolicy": "flux-system:blocky-ui"}
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: BLOCKY_UI_CONFIG
+          value: /config/blocky-ui.yml
+        - name: NEXT_TELEMETRY_DISABLED
+          value: "1"
+        ports:
+        - name: http
+          containerPort: 3000
+          protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /api/trpc/servers.list
+            port: http
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /api/trpc/servers.list
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        resources:
+          requests:
+            cpu: "0"
+            memory: 128Mi
+          limits:
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        - name: cache
+          mountPath: /app/.next/cache
+      volumes:
+      - name: config
+        configMap:
+          name: blocky-ui-config
+      - name: tmp
+        emptyDir: {}
+      - name: cache
+        emptyDir: {}
