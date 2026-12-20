@@ -1,0 +1,11 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: blocky-doh-proxy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: blocky-doh-proxy
+  policy:
+    semver:
+      range: 3.2.x
