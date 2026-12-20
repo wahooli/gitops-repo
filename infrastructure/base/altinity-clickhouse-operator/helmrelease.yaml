@@ -25,3 +25,10 @@ spec:
   values:
     crdHook:
       enabled: false
+    configs:
+      files:
+        config.yaml:
+          watch:
+            namespaces:
+              include:
+              - .*
