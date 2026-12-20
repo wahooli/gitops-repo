@@ -63,6 +63,10 @@ spec:
     kind: Kustomization
     name: nack-crds
     namespace: flux-system
+  - apiVersion: apps/v1
+    kind: Deployment
+    name: trust-manager
+    namespace: cert-manager
   postBuild:
     substituteFrom:
     - kind: Secret
