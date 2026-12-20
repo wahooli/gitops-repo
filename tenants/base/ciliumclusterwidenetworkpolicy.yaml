@@ -99,6 +99,20 @@ spec:
         protocol: TCP
   - toEndpoints:
     - matchLabels:
+        k8s:io.kubernetes.pod.namespace: seaweedfs-backup
+        k8s:app.kubernetes.io/name: seaweedfs-filer
+        k8s:app.kubernetes.io/instance: seaweedfs-backup
+      matchExpressions:
+      - key: io.cilium.k8s.policy.cluster
+        operator: In
+        values:
+        - nas
+    toPorts:
+    - ports:
+      - port: "8333"
+        protocol: TCP
+  - toEndpoints:
+    - matchLabels:
         k8s:io.kubernetes.pod.namespace: default
         k8s:app.kubernetes.io/instance: mail-relay
     toPorts:

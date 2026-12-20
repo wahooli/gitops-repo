@@ -73,8 +73,6 @@ postUp:
   - name: forgejo-s3-data
     replication: "001"
   - name: zot-registry
-  - name: box-backups
-    replication: "001"
 
 filer:
   service:
