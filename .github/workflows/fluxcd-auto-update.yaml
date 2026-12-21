@@ -95,19 +95,12 @@ jobs:
         BODY_FILE=$(mktemp)
 
         echo "# Update clusters to $VERSION" >> $BODY_FILE
+        CHANGED=$(git diff --name-only origin/${{ github.event.repository.default_branch }}...HEAD)
         echo "## Affected Clusters" >> $BODY_FILE
-        for FILE in $(git diff --name-only origin/${{ github.event.repository.default_branch }} | grep clusters | grep flux-system); do
-          CLUSTER="${FILE#clusters/}"
-          CLUSTER="${CLUSTER%%/*}"
-          echo "- ${CLUSTER}" >> $BODY_FILE
-          echo ""  >> $BODY_FILE
-        done
-
+        grep -E '^clusters/[^/]+/flux-system/' <<<"$CHANGED" | cut -d/ -f2 | sort -u | sed 's/^/- /' >> $BODY_FILE
+        echo "" >> $BODY_FILE
         echo "## Changed files" >> $BODY_FILE
-        for FILE in $(git diff --name-only origin/${{ github.event.repository.default_branch }}); do
-          echo "- ${FILE}"  >> $BODY_FILE
-          echo ""  >> $BODY_FILE
-        done
+        sed 's/^/- /' <<<"$CHANGED" >> $BODY_FILE
         gh pr create --title "${TITLE}" --reviewer ${{ github.repository_owner }} --base ${HEAD_BRANCH} --head ${SOURCE_BRANCH} -l FluxCD -l Update --body-file $BODY_FILE || gh pr edit ${SOURCE_BRANCH} --add-label FluxCD --add-label Update --title "${TITLE}" --body-file $BODY_FILE
         rm -f $BODY_FILE
 
