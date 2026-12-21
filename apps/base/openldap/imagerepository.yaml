@@ -1,8 +1,0 @@
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImageRepository
-metadata:
-  name: openldap
-  namespace: flux-system
-spec:
-  image: bitnami/openldap
-  interval: 24h
