@@ -8,4 +8,4 @@ spec:
     name: prometheus-smartctl-exporter
   policy:
     semver:
-      range: x.x.x
+      range: "<0.18.0"

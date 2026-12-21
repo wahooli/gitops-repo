@@ -18,9 +18,45 @@
     "gcDelay": "1h",
     "gcInterval": "24h",
     "subPaths": {
-      "/docker": { "rootDirectory": "/var/lib/registry/cache/docker" },
-      "/ghcr": { "rootDirectory": "/var/lib/registry/cache/ghcr" },
-      "/quay": { "rootDirectory": "/var/lib/registry/cache/quay" }
+      "/docker": {
+        "rootDirectory": "/var/lib/registry/cache/docker",
+        "gc": true, "gcDelay": "1h", "gcInterval": "24h",
+        "retention": {
+          "delay": "24h",
+          "policies": [{
+            "repositories": ["**"],
+            "deleteReferrers": true,
+            "deleteUntagged": true,
+            "keepTags": [{ "patterns": [".*"], "pulledWithin": "720h", "pushedWithin": "168h" }]
+          }]
+        }
+      },
+      "/ghcr": {
+        "rootDirectory": "/var/lib/registry/cache/ghcr",
+        "gc": true, "gcDelay": "1h", "gcInterval": "24h",
+        "retention": {
+          "delay": "24h",
+          "policies": [{
+            "repositories": ["**"],
+            "deleteReferrers": true,
+            "deleteUntagged": true,
+            "keepTags": [{ "patterns": [".*"], "pulledWithin": "720h", "pushedWithin": "168h" }]
+          }]
+        }
+      },
+      "/quay": {
+        "rootDirectory": "/var/lib/registry/cache/quay",
+        "gc": true, "gcDelay": "1h", "gcInterval": "24h",
+        "retention": {
+          "delay": "24h",
+          "policies": [{
+            "repositories": ["**"],
+            "deleteReferrers": true,
+            "deleteUntagged": true,
+            "keepTags": [{ "patterns": [".*"], "pulledWithin": "720h", "pushedWithin": "168h" }]
+          }]
+        }
+      }
     }
   },
   "http": {
