@@ -114,4 +114,4 @@ podSecurityContext:
   runAsUser: 2008
   runAsGroup: 2000
   fsGroup: 2000
-  fsGroupChangePolicy: Always
+  fsGroupChangePolicy: OnRootMismatch
