@@ -4,6 +4,7 @@ resources:
 - ../../../base/zot
 - imagepolicy.yaml
 - httproute-private.yaml
+- externalsecret.yaml
 patches:
 - path: helmrelease.yaml
   target:
