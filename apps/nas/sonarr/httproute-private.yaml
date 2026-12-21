@@ -27,3 +27,32 @@ spec:
   - backendRefs:
     - name: sonarr
       port: 8989
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sonarr-lan
+  namespace: default
+spec:
+  parentRefs:
+  - name: envoy-gw-private
+    namespace: envoy-gateway-system
+    sectionName: wahooli-https
+  hostnames:
+  - "sonarr.${domain_wahoo_li:=wahoo.li}"
+  rules:
+  # API — extended timeout
+  - backendRefs:
+    - name: sonarr
+      port: 8989
+    matches:
+    - path:
+        type: PathPrefix
+        value: /api
+    timeouts:
+      request: 900s
+      backendRequest: 900s
+  # Everything else — default
+  - backendRefs:
+    - name: sonarr
+      port: 8989
