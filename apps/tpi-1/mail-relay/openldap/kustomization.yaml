@@ -3,7 +3,6 @@ kind: Kustomization
 resources:
 - ../../../base/openldap
 - certificate.yaml
-- imagepolicy.yaml
 patches:
 - path: helmrelease.yaml
   target:

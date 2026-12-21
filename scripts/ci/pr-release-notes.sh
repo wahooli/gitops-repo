@@ -13,6 +13,12 @@ MAX_BODY="${MAX_BODY:-3000}"
 FLAG_PATTERN='breaking|deprecat|removed|renamed|migrat|incompatib|no longer|now required|is required'
 
 log() { echo "$*" >&2; }
+ZWSP=$'\u200b'
+sanitize() {
+  sed -E -e 's#https?://(www\.)?github\.com/#https://redirect.github.com/#g' \
+    -e "s/(^|[^[:alnum:]._%+-])@([[:alnum:]])/\1@${ZWSP}\2/g" \
+    -e "s/(^|[^[:alnum:]&\/])#([0-9]+)/\1#${ZWSP}\2/g"
+}
 version() { grep -oE '[0-9]+(\.[0-9]+)*' <<<"$1" | head -n 1 || true; }
 newer() { [[ "$1" != "$2" && $(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n 1) == "$1" ]]; }
 conf() { yq -r ".\"$1\".$2 // \"\"" "$CONFIG"; }
@@ -148,7 +154,7 @@ for group in "${!GROUP_KEYS[@]}"; do
       if ((skipped)); then echo "_$skipped older releases not shown._"; fi
     fi
   } >"$TMP"
-  head -c 65000 "$TMP" >"$TMP.post"
+  { head -n 1 "$TMP"; tail -n +2 "$TMP" | sanitize; } | head -c 65000 >"$TMP.post"
   # A policy that already has a comment gets it updated in place; the comment covers the whole range from main.
   target=""
   for policy in ${policies//,/}; do

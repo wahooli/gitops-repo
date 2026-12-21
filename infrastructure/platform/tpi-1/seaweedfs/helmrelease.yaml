@@ -4,6 +4,7 @@ metadata:
   name: seaweedfs--seaweedfs
   namespace: flux-system
 spec:
+  timeout: 15m
   postRenderers:
   - kustomize:
       patches:

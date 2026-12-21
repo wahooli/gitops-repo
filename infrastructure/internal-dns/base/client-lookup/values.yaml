@@ -22,8 +22,11 @@ service:
 
 fullnameOverride: client-lookup
 
+serviceAccount:
+  create: true
+
 rbac:
-  create: false
+  create: true
 
 isClusterService: false
 
@@ -47,6 +50,12 @@ servers:
       lameduck 5s
   # Serves a /ready endpoint on :8181, required for readinessProbe
   - name: ready
+  - name: hosts
+    parameters: /hosts/pods
+    configBlock: |-
+      ttl 5
+      reload 2s
+      fallthrough
   - name: forward
     parameters: 10.in-addr.arpa ${router_ip}
     configBlock: |-
@@ -82,6 +91,69 @@ servers:
   - name: forward
     parameters: example.com ${unbound_cluster_ip}:${dns_svc_port:=53}
 extraConfig: {}
+
+extraVolumes:
+- name: pod-hosts
+  emptyDir:
+    sizeLimit: 16Mi
+
+extraVolumeMounts:
+- name: pod-hosts
+  mountPath: /hosts
+  readOnly: true
+
+extraContainers:
+- name: pod-hosts
+  image: ghcr.io/wahooli/docker/kubectl:0.0.1 # {"$imagepolicy": "flux-system:kubectl-docker"}
+  command:
+  - sh
+  - -c
+  - |
+    set -eu
+    cd /hosts
+    touch pods
+    while true; do
+      if kubectl --cache-dir=/hosts/.cache get pods -A -o json > .pods.json 2> .err &&
+        jq -r "$PODS_JQ" .pods.json | sort > .pods.new && [ -s .pods.new ]; then
+        cmp -s .pods.new pods || mv .pods.new pods
+      else
+        cat .err >&2
+      fi
+      sleep 5
+    done
+  env:
+  - name: PODS_JQ
+    value: |
+      .items[]
+      | select((.status.phase == "Running" or .status.phase == "Pending") and .status.podIP != null and ((.spec.hostNetwork // false) | not))
+      | .metadata as $m
+      | ([$m.ownerReferences[]? | select(.controller == true)] | first) as $o
+      | (if $o == null then $m.name
+         elif $o.kind == "ReplicaSet" then ($o.name | sub("-[a-z0-9]+$"; ""))
+         elif $o.kind == "Job" then ($o.name | sub("-[0-9]+$"; ""))
+         else $o.name end) as $w
+      | (.status.podIPs // [{ip: .status.podIP}])[].ip
+      | "\(.) \($m.name).\($w).\($m.namespace).svc.cluster.local"
+  resources:
+    requests:
+      cpu: "0"
+      memory: 48Mi
+    limits:
+      memory: 128Mi
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+      - ALL
+    seccompProfile:
+      type: RuntimeDefault
+  volumeMounts:
+  - name: pod-hosts
+    mountPath: /hosts
 
 livenessProbe:
   enabled: true
