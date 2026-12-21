@@ -6,7 +6,7 @@ envFrom:
 strategy:
   type: Recreate
 image:
-  tag: "10.11.11" # {"$imagepolicy": "flux-system:jellyfin:tag"}
+  tag: "12.4" # {"$imagepolicy": "flux-system:jellyfin:tag"}
 podAnnotations:
   backup.velero.io/backup-volumes: data
   secret.reloader.stakater.com/reload: "jellyfin-ldap-auth"
@@ -104,6 +104,9 @@ ingress:
     enabled: false
 
 progressDeadlineSeconds: 600
+probe:
+  startup:
+    failureThreshold: 360
 resources:
   requests:
     memory: 1536Mi
