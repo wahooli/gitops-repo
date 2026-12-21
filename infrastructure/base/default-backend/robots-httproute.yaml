@@ -23,7 +23,6 @@ spec:
   - "radarr.${domain_wahoo_li:=wahoo.li}"
   - "bazarr.${domain_wahoo_li:=wahoo.li}"
   - "grafana.${domain_wahoo_li:=wahoo.li}"
-  - "overseerr.${domain_wahoo_li:=wahoo.li}"
   - "jellyfin.${domain_wahoo_li:=wahoo.li}"
   - "plex.${domain_wahoo_li:=wahoo.li}"
   - "vault.${domain_wahoo_li:=wahoo.li}"

@@ -75,7 +75,7 @@ initContainers:
 
 gitea:
   podAnnotations:
-    secret.reloader.stakater.com/reload: "syncthing-keys,forgejo-app-secrets,forgejo-shared-keys,anubis-secret,forgejo-patroni-server"
+    secret.reloader.stakater.com/reload: "syncthing-keys,forgejo-app-secrets,forgejo-shared-keys,anubis-secret,forgejo-patroni-server,forgejo-oidc"
     configmap.reloader.stakater.com/reload: "syncthing-config,anubis-config,forgejo-ssh-proxy-config"
     backup.velero.io/backup-volumes: data
 
@@ -90,8 +90,7 @@ gitea:
   oauth:
   - name: "authentik"
     provider: "openidConnect"
-    key: "${authentik_forgejo_client_id}"
-    secret: "${authentik_forgejo_client_secret}"
+    existingSecret: forgejo-oidc
     autoDiscoverUrl: "https://auth.${domain_wahoo_li:=wahoo.li}/application/o/forgejo/.well-known/openid-configuration"
     iconUrl: "https://auth.${domain_wahoo_li:=wahoo.li}/static/dist/assets/icons/icon.png"
     scopes: "email profile gitea ssh_keys"

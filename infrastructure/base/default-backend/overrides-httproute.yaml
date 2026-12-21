@@ -84,14 +84,10 @@ kind: HTTPRoute
 metadata:
   name: override-overseerr-setup
   namespace: infrastructure
-  labels:
-    homelab.wahoo.li/exposure: public
   annotations:
     external-dns.alpha.kubernetes.io/exclude: "true"
 spec:
   parentRefs:
-  - name: envoy-gw
-    namespace: envoy-gateway-system
   - name: envoy-gw-private
     namespace: envoy-gateway-system
     sectionName: wahooli-https

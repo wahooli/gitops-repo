@@ -28,6 +28,16 @@ initContainers:
     - name: tessdata
       mountPath: /tessdata
 env:
+  OIDC_CLIENT_ID:
+    valueFrom:
+      secretKeyRef:
+        name: paperless-ngx-oidc
+        key: client_id
+  OIDC_CLIENT_SECRET:
+    valueFrom:
+      secretKeyRef:
+        name: paperless-ngx-oidc
+        key: client_secret
   PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
   PAPERLESS_SOCIALACCOUNT_PROVIDERS: >
     {
@@ -36,8 +46,8 @@ env:
           {
             "provider_id": "authentik",
             "name": "auth.${domain_wahoo_li:=wahoo.li}",
-            "client_id": "${authentik_paperless_client_id}",
-            "secret": "${authentik_paperless_client_secret}",
+            "client_id": "$(OIDC_CLIENT_ID)",
+            "secret": "$(OIDC_CLIENT_SECRET)",
             "settings": {
               "server_url": "https://auth.${domain_wahoo_li:=wahoo.li}/application/o/paperless-ngx/.well-known/openid-configuration"
             }
@@ -80,6 +90,7 @@ dnsConfig:
   - name: edns0
 podAnnotations:
   backup.velero.io/backup-volumes: data
+  secret.reloader.stakater.com/reload: paperless-ngx-oidc
 global:
   labels:
     backupWeekly: "true"

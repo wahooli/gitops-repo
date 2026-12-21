@@ -50,6 +50,9 @@ service:
   type: ClusterIP
   port: 80
 
+annotations:
+  secret.reloader.stakater.com/reload: open-webui-oidc
+
 sso:
   enabled: true
   enableSignup: true
@@ -60,7 +63,7 @@ sso:
     providerName: Authentik
     providerUrl: "https://auth.${domain_wahoo_li:=wahoo.li}/application/o/open-web-ui/.well-known/openid-configuration"
     scopes: "openid email profile groups"
-    clientExistingSecret: open-webui-oauth-data
+    clientExistingSecret: open-webui-oidc
     clientIdExistingSecretKey: client_id
     clientExistingSecretKey: client_secret
   roleManagement:

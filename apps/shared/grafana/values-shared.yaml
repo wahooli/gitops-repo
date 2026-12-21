@@ -31,10 +31,12 @@ dnsConfig:
     value: "1"
 extraSecretMounts:
 - name: auth-generic-oauth-secret-mount
-  secretName: grafana-oauth-data
+  secretName: grafana-oidc
   defaultMode: 0440
   mountPath: /etc/secrets/auth_generic_oauth
   readOnly: true
+annotations:
+  secret.reloader.stakater.com/reload: grafana-oidc
 envFromSecrets:
 - name: grafana-tenant-datasources
   optional: true

@@ -6,6 +6,7 @@ resources:
 - httproute.yaml
 - backend.yaml
 - vmservicescrape.yaml
+- externalsecret.yaml
 patches:
 - path: helmrelease.yaml
   target:

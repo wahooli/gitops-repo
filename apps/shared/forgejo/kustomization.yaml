@@ -6,6 +6,7 @@ resources:
 - httproute-public.yaml
 - httproute-private.yaml
 - securitypolicy-private.yaml
+- externalsecret.yaml
 patches:
 - path: helmrelease.yaml
   target:

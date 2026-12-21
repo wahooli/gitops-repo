@@ -4,6 +4,7 @@ resources:
 - ../../base/paperless-ngx
 - imagepolicy.yaml
 - httproute.yaml
+- externalsecret.yaml
 - postgresql
 - redis
 patches:
