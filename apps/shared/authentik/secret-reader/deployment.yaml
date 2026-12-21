@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: reader
-        image: ghcr.io/goauthentik/server:2026.8.3 # {"$imagepolicy": "flux-system:authentik"}
+        image: ghcr.io/goauthentik/server:2026.11.1 # {"$imagepolicy": "flux-system:authentik"}
         imagePullPolicy: IfNotPresent
         command:
         - python

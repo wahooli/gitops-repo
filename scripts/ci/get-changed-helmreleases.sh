@@ -150,28 +150,29 @@ if [[ "$OUTPUT_MODE" == "github_json" ]]; then
   echo "test_matrix=$matrix" >>"${GITHUB_OUTPUT:-/dev/stdout}"
 
 elif [[ "$OUTPUT_MODE" == "pr_description" ]]; then
-  affected=$(jq -r 'select(.helmreleases | length > 0) | "### Cluster: \(.cluster)", (.helmreleases[] | "- \(.)")' "$RESULTS")
-  if [[ -n "$affected" ]]; then
-    printf '## Affected HelmReleases\n%s\n\n' "$affected"
+  image_rows=$(scripts/ci/image-changes.sh "$BASE_SHA" | awk -F'\t' '{printf "| %s%s | %s | `%s` | `%s` | %s |\n", ($1 == "major" ? "⚠️ " : ""), $1, $2, $3, $4, $5}')
+  if [[ -n "$image_rows" ]]; then
+    printf '## Updated images and charts\n| Bump | Policy | From | To | Files |\n|---|---|---|---|---|\n%s\n\n' "$image_rows"
   fi
 
-  changed_images=()
-  parsing_images=false
-  while IFS= read -r line; do
-    if [[ "$line" == "Images:" ]]; then
-      parsing_images=true
-    elif [[ "$parsing_images" == true && "$line" == -* ]]; then
-      changed_images+=("$line")
-    else
-      parsing_images=false
-    fi
-  done < <(git log "origin/${HEAD_BRANCH}..${SOURCE_BRANCH}" --format="%B")
-  if ((${#changed_images[@]})); then
-    printf '## Updated images\n'
-    printf '%s\n' "${changed_images[@]}"
-    printf '\n'
+  manual_commits=$(git log --no-merges --perl-regexp --author='^(?!fluxcdbot)' --format='- %h %s (%an)' "${BASE_SHA}..HEAD")
+  if [[ -n "$manual_commits" ]]; then
+    printf '## Manual commits\n%s\n\n' "$manual_commits"
   fi
 
-  echo "## Changed files"
-  git diff --name-only "$BASE_SHA" | sed 's/^/- /'
+  capped=$(git grep -l -E '^kind: ImagePolicy$' -- apps infrastructure tenants clusters |
+    xargs yq e -N 'select(.kind == "ImagePolicy" and .spec.policy.semver.range != null) |
+      "| " + .metadata.name + " | `" + .spec.policy.semver.range + "` | " + (.spec.policy.semver.range | key | head_comment) + " |"' |
+    sort -u | grep -v -E '\| `(v?x\.x\.x(-x)?|>=[0-9][^ <]*|<999\.999\.999)` \|' || true)
+  if [[ -n "$capped" ]]; then
+    printf '<details><summary>Pinned and capped image policies (%s)</summary>\n\n| Policy | Range | Note |\n|---|---|---|\n%s\n</details>\n\n' \
+      "$(grep -c . <<<"$capped")" "$capped"
+  fi
+
+  jq -r 'select(.helmreleases | length > 0) | "<details><summary>Affected HelmReleases on \(.cluster) (\(.helmreleases | length))</summary>\n", (.helmreleases[] | "- \(.)"), "</details>\n"' "$RESULTS"
+
+  files=$(git diff --name-only "$BASE_SHA")
+  printf '<details><summary>Changed files (%s)</summary>\n\n' "$(grep -c . <<<"$files" || true)"
+  sed 's/^/- /' <<<"$files"
+  printf '</details>\n'
 fi

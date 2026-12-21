@@ -1,5 +1,5 @@
 image:
-  tag: "12.4.2" # {"$imagepolicy": "flux-system:grafana:tag"}
+  tag: "12.4.17" # {"$imagepolicy": "flux-system:grafana:tag"}
 rbac:
   namespaced: true
 sidecar:

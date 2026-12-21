@@ -11,4 +11,4 @@ spec:
     extract: '$version'
   policy:
     semver:
-      range: 'x.x.x'
+      range: '1.14.x'

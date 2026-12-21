@@ -25,6 +25,12 @@ global:
 authentik:
   secret_key: "${authentik_secret_key}"
   log_level: warn
+  web:
+    base_url: "https://auth.${domain_wahoo_li:=wahoo.li}"
+  events:
+    context_processors:
+      geoip: /geoip/dbip-city-lite.mmdb
+      asn: /geoip/dbip-asn-lite.mmdb
   # This sends anonymous usage-data, stack traces on errors and
   # performance data to authentik.error-reporting.a7k.io, and is fully opt-in
   error_reporting:

@@ -1,6 +1,6 @@
 image:
   keda:
-    tag: 2.21.0 # {"$imagepolicy": "flux-system:keda:tag"}
+    tag: 2.21.2 # {"$imagepolicy": "flux-system:keda:tag"}
 podLabels:
   keda:
     homelab.wahoo.li/tenant-peer: "true"

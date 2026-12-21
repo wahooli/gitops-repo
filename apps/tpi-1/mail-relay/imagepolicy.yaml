@@ -8,4 +8,5 @@ spec:
     name: docker-mailserver
   policy:
     semver:
-      range: x.x.x
+      # frozen intentionally: 17.x renames the LDAP env vars; the mail relay is due for a rework
+      range: 16.0.1
