@@ -59,6 +59,7 @@ filerSync:
     - -a.path=/buckets/forgejo-s3-data
     - -b.path=/buckets/forgejo-s3-data
     - -b.replication=001
+    - -b.fromTsMs=1792388164987
   zot-registry:
     enabled: true
     args:
