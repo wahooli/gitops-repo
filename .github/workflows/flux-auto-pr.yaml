@@ -75,3 +75,28 @@ jobs:
         SOURCE_BRANCH: flux-image-updates
       shell: bash
       run: scripts/ci/pr-release-notes.sh
+
+  approve-runs:
+    name: Approve runs of the bot-opened pull request
+    needs: pull-request
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+    - name: Approve pending runs
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        REPO: ${{ github.repository }}
+        SOURCE_BRANCH: flux-image-updates
+      shell: bash
+      run: |
+        for attempt in 1 2 3 4 5 6; do
+          ids=$(gh api "repos/$REPO/actions/runs?branch=$SOURCE_BRANCH&status=action_required" --jq \
+            ".workflow_runs[] | select(.actor.login == \"github-actions[bot]\" and .head_repository.full_name == \"$REPO\") | .id")
+          for id in $ids; do
+            gh api -X POST "repos/$REPO/actions/runs/$id/approve" && echo "Approved run $id" || echo "Could not approve run $id"
+          done
+          [ -n "$ids" ] && break
+          sleep 10
+        done
