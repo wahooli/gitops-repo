@@ -1,0 +1,19 @@
+apiVersion: policies.kyverno.io/v1
+kind: DeletingPolicy
+metadata:
+  name: delete-finished-jobs
+spec:
+  schedule: "17 * * * *"
+  deletionPropagationPolicy: Background
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["batch"]
+      apiVersions: ["v1"]
+      resources: ["jobs"]
+      operations: ["*"]
+  conditions:
+  - name: finished-over-14-days-ago
+    expression: >-
+      object.status.?conditions.orValue([]).exists(c,
+        (c.type == 'Complete' || c.type == 'Failed') && c.status == 'True' &&
+        time.now() - timestamp(c.lastTransitionTime) > duration('336h'))

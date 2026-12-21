@@ -23,6 +23,10 @@ spec:
     kind: Deployment
     name: victoria-metrics-operator
     namespace: victoria-metrics
+  - apiVersion: apps/v1
+    kind: Deployment
+    name: kyverno-admission-controller
+    namespace: kyverno
   postBuild:
     substituteFrom:
     - kind: Secret

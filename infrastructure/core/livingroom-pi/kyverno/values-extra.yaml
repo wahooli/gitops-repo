@@ -1,0 +1,4 @@
+backgroundController:
+  enabled: false
+reportsController:
+  enabled: false

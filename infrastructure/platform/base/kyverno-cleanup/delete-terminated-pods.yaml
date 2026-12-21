@@ -1,0 +1,19 @@
+apiVersion: policies.kyverno.io/v1
+kind: DeletingPolicy
+metadata:
+  name: delete-terminated-pods
+spec:
+  schedule: "47 * * * *"
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      resources: ["pods"]
+      operations: ["*"]
+  conditions:
+  - name: terminated-over-14-days-ago
+    expression: >-
+      object.status.?phase.orValue('') in ['Succeeded', 'Failed'] &&
+      time.now() - timestamp(object.metadata.creationTimestamp) > duration('336h') &&
+      object.status.?containerStatuses.orValue([]).all(s,
+        !has(s.state.terminated) || time.now() - timestamp(s.state.terminated.finishedAt) > duration('336h'))

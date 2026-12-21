@@ -348,13 +348,35 @@ entries:
           value:
             exec:
               command:
-              - /bin/sh
+              - /bin/bash
               - -c
-              - >-
-                curl -sS --max-time 8
-                -u "cn=jellyfin-ldap-bind-user,ou=users,dc=ldap,dc=goauthentik,dc=io:$${LDAP_PROBE_PASSWORD}"
-                "ldap://127.0.0.1:3389/dc=ldap,dc=goauthentik,dc=io?cn?sub?(cn=jellyfin-ldap-bind-user)"
-                | grep -q '^DN: '
+              - |
+                export LC_ALL=C
+                dn='cn=jellyfin-ldap-bind-user,ou=users,dc=ldap,dc=goauthentik,dc=io'
+                base='dc=ldap,dc=goauthentik,dc=io'
+                cn='jellyfin-ldap-bind-user'
+                pw=$$LDAP_PROBE_PASSWORD
+                n() { if (( $$1 < 128 )); then echo 1; elif (( $$1 < 256 )); then echo 2; else echo 3; fi; }
+                l() {
+                  if (( $$1 < 128 )); then printf '%b' "\\x$$(printf %02x $$1)"
+                  elif (( $$1 < 256 )); then printf '%b' "\\x81\\x$$(printf %02x $$1)"
+                  else printf '%b' "\\x82\\x$$(printf %02x $$(($$1 >> 8)))\\x$$(printf %02x $$(($$1 & 255)))"; fi
+                }
+                s() { printf '%b' '\x04'; l $${#1}; printf '%s' "$$1"; }
+                z() { echo $$((1 + $$(n $$1) + $$1)); }
+                bl=$$((3 + $$(z $${#dn}) + $$(z $${#pw})))
+                fl=$$((4 + $$(z $${#cn})))
+                sl=$$(($$(z $${#base}) + 15 + $$(z $$fl) + 6))
+                exec 3<>/dev/tcp/127.0.0.1/3389 || exit 1
+                { printf '%b' '\x30'; l $$((3 + $$(z $$bl))); printf '%b' '\x02\x01\x01\x60'; l $$bl
+                  printf '%b' '\x02\x01\x03'; s "$$dn"; printf '%b' '\x80'; l $${#pw}; printf '%s' "$$pw"; } >&3
+                r=$$(timeout 4 dd bs=4096 count=1 <&3 2>/dev/null | od -An -tx1 | tr -d '\n')
+                [[ $$r =~ 61\ [0-9a-f]{2}\ 0a\ 01\ 00 ]] || { echo "bind failed: $$r"; exit 1; }
+                { printf '%b' '\x30'; l $$((3 + $$(z $$sl))); printf '%b' '\x02\x01\x02\x63'; l $$sl; s "$$base"
+                  printf '%b' '\x0a\x01\x02\x0a\x01\x00\x02\x01\x01\x02\x01\x05\x01\x01\x00\xa3'; l $$fl; s cn; s "$$cn"
+                  printf '%b' '\x30\x04\x04\x02cn'; } >&3
+                r=$$(timeout 4 dd bs=4096 count=1 <&3 2>/dev/null | od -An -tx1 | tr -d '\n')
+                [[ $$r =~ 02\ 01\ 02\ 64 ]] || { echo "search returned no entry: $${r:0:120}"; exit 1; }
             initialDelaySeconds: 30
             periodSeconds: 60
             timeoutSeconds: 10
