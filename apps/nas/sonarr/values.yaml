@@ -48,11 +48,24 @@ serviceMonitor:
       target_label: instance
     - action: labeldrop
       regex: (pod|container|image_id|url|endpoint|namespace|prometheus)
+workload:
+  annotations:
+    secret.reloader.stakater.com/reload: sonarr-oidc
+env:
+  SONARR__AUTH__METHOD: Oidc
+  SONARR__AUTH__REQUIRED: Enabled
+  SONARR__AUTH__OIDCAUTHORITY: https://auth.${domain_wahoo_li:=wahoo.li}/application/o/sonarr-oidc/
+  SONARR__AUTH__OIDCUSERIDENTIFIER: arr-users@wahoo.li
+  SONARR__SERVER__TRUSTEDNETWORKS: 10.12.0.0/16
 envFrom:
   envs:
     type: configMap
     useFromChart: false
     name: sonarr-env
+  oidc:
+    type: secret
+    useFromChart: false
+    name: sonarr-oidc
 # resources:
 #   requests:
 #     memory: "256Mi"
