@@ -1,0 +1,14 @@
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: github-status
+  namespace: flux-system
+spec:
+  providerRef:
+    name: github-status
+  exclusionList:
+  - "context canceled"
+  eventSources:
+  - kind: Kustomization
+    name: "*"
+    namespace: flux-system

@@ -5,3 +5,4 @@ resources:
 - policyexception-infrastructure.yaml
 - policyexception-root-by-design.yaml
 - policyexception-forgejo-runner.yaml
+- policyexception-tenant-vpn.yaml

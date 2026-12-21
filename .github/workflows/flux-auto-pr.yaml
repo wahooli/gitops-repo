@@ -1,5 +1,6 @@
 name: FluxCD Auto-PR
 on:
+  workflow_dispatch:
   push:
     branches:
     - flux-image-updates
@@ -27,11 +28,11 @@ jobs:
     name: Open PR to main
     runs-on: ubuntu-latest
     steps:
-    - name: Install github cli and yq
+    - name: Install github cli, jq and yq
       if: runner.environment == 'self-hosted'
       run: |
         sudo apt-get update -qq
-        sudo apt-get install -qqy wget curl
+        sudo apt-get install -qqy wget curl jq
         sudo mkdir -p -m 755 /etc/apt/keyrings
         wget -qO- https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null
         sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
@@ -60,10 +61,17 @@ jobs:
         SOURCE_BRANCH: flux-image-updates
       shell: bash
       run: |
-        export TITLE=$(git log --name-only origin/${HEAD_BRANCH}..${SOURCE_BRANCH} --format="%B" | head -n 1 )
-        export FILES=$(git diff --name-only origin/${HEAD_BRANCH})
+        export TITLE="Automated image update"
         export BODY_FILE="/tmp/pr-body.txt"
         echo "# ${TITLE}" > $BODY_FILE
         scripts/ci/get-changed-helmreleases.sh >> $BODY_FILE
         git reset --hard >/dev/null 2>&1
         gh pr create --title "${TITLE}" --reviewer $OWNER --base ${HEAD_BRANCH} --head ${SOURCE_BRANCH} -l FluxCD -l Update --body-file $BODY_FILE || gh pr edit ${SOURCE_BRANCH} --add-label FluxCD --add-label Update --title "${TITLE}" --body-file $BODY_FILE
+
+    - name: Post release notes
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        HEAD_BRANCH: main
+        SOURCE_BRANCH: flux-image-updates
+      shell: bash
+      run: scripts/ci/pr-release-notes.sh

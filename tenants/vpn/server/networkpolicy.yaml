@@ -1,0 +1,89 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ${tenant_name}-vpn
+  namespace: ${tenant_name}-vpn
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: ${tenant_name}-vpn
+  ingress:
+  - fromEntities:
+    - world
+    toPorts:
+    - ports:
+      - port: "1194"
+        protocol: UDP
+  - fromEndpoints:
+    - matchLabels:
+        io.kubernetes.pod.namespace: envoy-gateway-system
+      matchExpressions:
+      - key: gateway.envoyproxy.io/owning-gateway-name
+        operator: In
+        values:
+        - envoy-gw
+        - envoy-gw-private
+    - matchLabels:
+        io.kubernetes.pod.namespace: envoy-gateway-system
+      matchExpressions:
+      - key: gateway.envoyproxy.io/owning-gateway-name
+        operator: In
+        values:
+        - envoy-gw
+        - envoy-gw-private
+      - key: io.cilium.k8s.policy.cluster
+        operator: In
+        values:
+        - nas
+    toPorts:
+    - ports:
+      - port: "9000"
+        protocol: TCP
+      - port: "4180"
+        protocol: TCP
+  - fromEntities:
+    - host
+    toPorts:
+    - ports:
+      - port: "9000"
+        protocol: TCP
+      - port: "4180"
+        protocol: TCP
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        io.kubernetes.pod.namespace: envoy-gateway-system
+        gateway.envoyproxy.io/owning-gateway-name: envoy-gw-${tenant_name}
+    toPorts:
+    - ports:
+      - port: "10080"
+        protocol: TCP
+      - port: "10443"
+        protocol: TCP
+  - toEndpoints:
+    - matchLabels:
+        io.kubernetes.pod.namespace: envoy-gateway-system
+        gateway.envoyproxy.io/owning-gateway-name: envoy-gw-private
+    toPorts:
+    - ports:
+      - port: "10443"
+        protocol: TCP
+  - toEndpoints:
+    - matchLabels:
+        io.kubernetes.pod.namespace: kube-system
+        k8s-app: kube-dns
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: UDP
+      - port: "53"
+        protocol: TCP
+  - toCIDR:
+    - 1.1.1.1/32
+    - 1.0.0.1/32
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: UDP
+      - port: "53"
+        protocol: TCP

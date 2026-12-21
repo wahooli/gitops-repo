@@ -1,0 +1,80 @@
+image:
+  tag: "12.4.17" # {"$imagepolicy": "flux-system:grafana:tag"}
+rbac:
+  namespaced: true
+sidecar:
+  datasources:
+    enabled: true
+    initDatasources: true
+    watchMethod: LIST
+    label: grafana_datasource
+    resource: configmap
+  dashboards:
+    resource: configmap
+    provider:
+      name: default
+      orgid: 1
+    folder: /var/lib/grafana/dashboards
+    defaultFolderName: default
+    enabled: true
+    multicluster: false
+  resources:
+    requests:
+      memory: 128Mi
+    limits:
+      memory: 192Mi
+ingress:
+  enabled: false
+dnsConfig:
+  options:
+  - name: ndots
+    value: "1"
+extraSecretMounts:
+- name: auth-generic-oauth-secret-mount
+  secretName: grafana-oauth-data
+  defaultMode: 0440
+  mountPath: /etc/secrets/auth_generic_oauth
+  readOnly: true
+envFromSecrets:
+- name: grafana-tenant-datasources
+  optional: true
+podLabels:
+  homelab.wahoo.li/tenant-peer: "true"
+grafana.ini:
+  log:
+    mode: console
+  log.console:
+    format: json
+  server:
+    domain: grafana.${domain_wahoo_li:=wahoo.li}
+    root_url: "https://grafana.${domain_wahoo_li:=wahoo.li}/"
+    serve_from_sub_path: false
+  users:
+    auto_assign_org: true
+    auto_assign_org_id: 1
+    default_theme: dark
+  auth:
+    disable_login_form: true
+    signout_redirect_url: "https://auth.${domain_wahoo_li:=wahoo.li}/application/o/grafana/end-session/"
+    oauth_auto_login: true
+  auth.generic_oauth:
+    name: authentik
+    enabled: true
+    auto_login: true
+    client_id: $__file{/etc/secrets/auth_generic_oauth/client_id}
+    client_secret: $__file{/etc/secrets/auth_generic_oauth/client_secret}
+    scopes: "openid profile email"
+    auth_url: "https://auth.${domain_wahoo_li:=wahoo.li}/application/o/authorize/"
+    token_url: "https://auth.${domain_wahoo_li:=wahoo.li}/application/o/token/"
+    api_url: "https://auth.${domain_wahoo_li:=wahoo.li}/application/o/userinfo/"
+    # Optionally map user groups to Grafana roles
+    role_attribute_path: contains(groups, 'Grafana Admins') && 'Admin' || contains(groups, 'Grafana Editors') && 'Editor' || contains(groups, 'Grafana Viewers') &&  'Viewer' || 'None'
+plugins:
+- victoriametrics-metrics-datasource@1.0.3
+- victoriametrics-logs-datasource@0.36.1
+- grafana-clickhouse-datasource@4.26.0
+resources:
+  requests:
+    memory: 512Mi
+  limits:
+    memory: 1Gi

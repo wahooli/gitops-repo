@@ -1,0 +1,26 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: clickhouse-operator--altinity-clickhouse-operator
+  namespace: flux-system
+spec:
+  releaseName: altinity-clickhouse-operator
+  interval: 10m
+  chart:
+    spec:
+      version: "0.28.0"
+  values:
+    podLabels:
+      homelab.wahoo.li/tenant-peer: "true"
+    operator:
+      resources:
+        requests:
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+    metrics:
+      resources:
+        requests:
+          memory: 64Mi
+        limits:
+          memory: 256Mi

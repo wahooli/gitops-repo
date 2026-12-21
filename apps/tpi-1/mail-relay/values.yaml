@@ -1,6 +1,9 @@
 image:
   tag: "16.0.1" # {"$imagepolicy": "flux-system:docker-mailserver:tag"}
 fullnameOverride: mail-relay
+global:
+  labels:
+    homelab.wahoo.li/tenant-peer: "true"
 strategy:
   type: RollingUpdate
 hostname: mail-relay

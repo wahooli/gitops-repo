@@ -1,0 +1,14 @@
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: discord-alert-error
+  namespace: flux-system
+spec:
+  providerRef:
+    name: discord-provider
+  eventSeverity: error
+  exclusionList:
+  - "context canceled"
+  eventSources:
+  - kind: Kustomization
+    name: '*'

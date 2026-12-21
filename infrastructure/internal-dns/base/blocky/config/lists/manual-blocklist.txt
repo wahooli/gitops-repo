@@ -1,1 +1,3 @@
 *.info.lgsmartad.com
+# the .tv search domain is a real TLD, so WPAD lookups would reach a public host
+wpad.tv

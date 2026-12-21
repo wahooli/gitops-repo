@@ -1,0 +1,21 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: base-trust-manager
+  namespace: flux-system
+  annotations:
+    homelab.wahoo.li/base-helmrelease: trust-manager
+spec:
+  releaseName: base-trust-manager
+  targetNamespace: cert-manager
+  chart:
+    spec:
+      chart: trust-manager
+      sourceRef:
+        kind: HelmRepository
+        name: jetstack
+        namespace: flux-system
+      interval: 24h
+  install:
+    remediation:
+      retries: -1

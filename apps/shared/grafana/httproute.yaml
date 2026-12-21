@@ -15,5 +15,7 @@ spec:
   - "grafana.${domain_wahoo_li:=wahoo.li}"
   rules:
   - backendRefs:
-    - name: grafana
+    - group: gateway.envoyproxy.io
+      kind: Backend
+      name: grafana
       port: 80

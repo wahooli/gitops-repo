@@ -29,12 +29,17 @@ spec:
     deployment:
       queue-sidecar-memory-request: 32Mi
       queue-sidecar-memory-limit: 128Mi
+  podDisruptionBudgets:
+  - name: activator-pdb
+    maxUnavailable: 1
+  - name: webhook-pdb
+    maxUnavailable: 1
   workloads:
   - name: activator
     resources:
     - container: activator
       requests:
-        cpu: "0"
+        cpu: 50m
   - name: autoscaler
     resources:
     - container: autoscaler
@@ -49,4 +54,4 @@ spec:
     resources:
     - container: webhook
       requests:
-        cpu: "0"
+        cpu: 20m

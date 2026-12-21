@@ -1,0 +1,95 @@
+authentik:
+  repo: goauthentik/authentik
+  tagPrefix: version/
+  note: Breaking changes are listed in the release notes on docs.goauthentik.io, not on GitHub. Bundled blueprints re-apply on startup, so check hand-edited copies of default policies.
+bazarr:
+  repo: morpheus65535/bazarr
+crowdsec:
+  repo: crowdsecurity/crowdsec
+etcd:
+  repo: etcd-io/etcd
+forgejo:
+  note: nas and tpi-1 share one Patroni database. Suspend `forgejo--forgejo` on tpi-1 before merging and resume it once nas is Ready, so only one cluster runs the migrations.
+grafana:
+  repo: grafana/grafana
+jdownloader:
+  repo: jlesage/docker-jdownloader-2
+jellyfin:
+  repo: jellyfin/jellyfin
+kube-state-metrics:
+  repo: prometheus-community/helm-charts
+  tagPrefix: kube-state-metrics-
+oauth2-proxy:
+  repo: oauth2-proxy/oauth2-proxy
+prometheus-node-exporter:
+  repo: prometheus-community/helm-charts
+  tagPrefix: prometheus-node-exporter-
+prometheus-operator-crds:
+  repo: prometheus-community/helm-charts
+  tagPrefix: prometheus-operator-crds-
+prometheus-smartctl-exporter:
+  repo: prometheus-community/helm-charts
+  tagPrefix: prometheus-smartctl-exporter-
+prowlarr:
+  repo: Prowlarr/Prowlarr
+radarr:
+  repo: Radarr/Radarr
+seaweedfs:
+  repo: seaweedfs/seaweedfs
+  note: CI doesn't exercise S3 uploads. After the upgrade, check a forgejo upload, a zot push, the restic backup job and a velero backup.
+seaweedfs-csi-driver:
+  repo: seaweedfs/seaweedfs-csi-driver
+sonarr:
+  repo: Sonarr/Sonarr
+syncthing:
+  repo: syncthing/syncthing
+tautulli:
+  repo: Tautulli/Tautulli
+transmission:
+  repo: transmission/transmission
+transmission-release:
+  repo: transmission/transmission
+unbound:
+  repo: madnuttah/unbound-docker
+vector-debian:
+  repo: vectordotdev/vector
+vector-helm-chart:
+  repo: vectordotdev/helm-charts
+  tagPrefix: vector-
+velero:
+  repo: vmware-tanzu/helm-charts
+  tagPrefix: velero-
+velero-plugin-for-aws:
+  repo: vmware-tanzu/velero-plugin-for-aws
+  note: The plugin's minor version must match the Velero server's (compatibility table in the plugin README).
+victoria-logs:
+  repo: VictoriaMetrics/VictoriaLogs
+victoria-logs-single:
+  repo: VictoriaMetrics/helm-charts
+  tagPrefix: victoria-logs-single-
+victoria-metrics-operator:
+  repo: VictoriaMetrics/helm-charts
+  tagPrefix: victoria-metrics-operator-
+victoria-traces-agent:
+  repo: VictoriaMetrics/helm-charts
+  tagPrefix: victoria-traces-agent-
+victoria-traces-single:
+  repo: VictoriaMetrics/helm-charts
+  tagPrefix: victoria-traces-single-
+vmagent:
+  repo: VictoriaMetrics/VictoriaMetrics
+vmalert:
+  repo: VictoriaMetrics/VictoriaMetrics
+vmalertmanager:
+  repo: prometheus/alertmanager
+vminsert-cluster:
+  repo: VictoriaMetrics/VictoriaMetrics
+vmselect-cluster:
+  repo: VictoriaMetrics/VictoriaMetrics
+vmstorage-cluster:
+  repo: VictoriaMetrics/VictoriaMetrics
+  note: Look for storage format changes in the release notes; some vmstorage upgrades can't be rolled back.
+whisper-asr:
+  repo: ahmetoner/whisper-asr-webservice
+whisper-asr-gpu:
+  repo: ahmetoner/whisper-asr-webservice

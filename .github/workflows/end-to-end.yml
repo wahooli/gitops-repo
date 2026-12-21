@@ -63,11 +63,11 @@ jobs:
     outputs:
       matrix: ${{ steps.helmreleases.outputs.test_matrix || steps.clusters.outputs.test_matrix }}
     steps:
-    - name: Install git, yamllint, wget, curl and yq
+    - name: Install git, yamllint, wget, curl, jq and yq
       if: runner.environment == 'self-hosted'
       run: |
         sudo apt-get update -qqy
-        sudo apt-get install git yamllint curl wget -qqy --no-install-recommends
+        sudo apt-get install git yamllint curl wget jq -qqy --no-install-recommends
         sudo wget https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -O /usr/bin/yq
         sudo chmod a+x /usr/bin/yq
     - name: Setup Flux
@@ -75,28 +75,17 @@ jobs:
       uses: fluxcd/flux2/action@main
     - name: Checkout
       uses: actions/checkout@v7.0.1
+      with:
+        fetch-depth: 0
     - name: 🚀 Run yamllint
       run: |
         yamllint -s -c .yamllint .
-    - name: Get changed directories
-      id: changed-directories
-      if: github.event_name != 'workflow_dispatch'
-      uses: tj-actions/changed-files@v47.0.6
-      with:
-        dir_names_exclude_current_dir: true
-        files: |
-          apps/**/*
-          infrastructure/**/*
-          clusters/**/*
-        files_ignore: |
-          *.md
-          **/ci-excluded/**
-          apps/.config/*
     - name: Get changed helmreleases
       if: github.event_name != 'workflow_dispatch'
       id: helmreleases
       env:
-        FILES: "${{ steps.changed-directories.outputs.all_changed_files }}"
+        BASE_REF: "${{ github.event.pull_request.base.sha || (github.ref_name == github.event.repository.default_branch && github.event.before) || '' }}"
+        HEAD_BRANCH: "${{ github.event.repository.default_branch }}"
       run: scripts/ci/get-changed-helmreleases.sh
     - name: Define test matrix
       if: github.event_name == 'workflow_dispatch'
@@ -144,7 +133,7 @@ jobs:
         sudo apt-get update -qqy
         sudo apt-get install git curl wget jq openssl -qqy --no-install-recommends
         curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
-        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
         sudo wget -qO /usr/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
         sudo chmod +x /usr/bin/yq
         CILIUM_CLI_VERSION=$(curl -s https://raw.githubusercontent.com/cilium/cilium-cli/main/stable.txt)
@@ -153,7 +142,7 @@ jobs:
       if: runner.environment != 'self-hosted'
       run: |
         curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
-        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
         sudo wget -qO /usr/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
         sudo chmod +x /usr/bin/yq
         CILIUM_CLI_VERSION=$(curl -s https://raw.githubusercontent.com/cilium/cilium-cli/main/stable.txt)
@@ -163,8 +152,6 @@ jobs:
       with:
         version: '${{ matrix.test.flux_version }}'
     - name: Kyverno policy check
-      env:
-        KYVERNO_VERSION: v1.19.1
       run: scripts/ci/kyverno-check.sh ${{ matrix.test.tenant }}
     - name: Create k3d cluster
       id: create-cluster
@@ -188,7 +175,7 @@ jobs:
         RECONCILE_READY: "false"
       run: scripts/verify-kustomizations.sh
     - name: Verify helmrelease reconciliation
-      if: steps.create-cluster.outcome == 'success'
+      if: steps.create-cluster.outcome == 'success' && (github.event_name == 'workflow_dispatch' || join(matrix.test.helmreleases, ',') != '')
       id: helmrelease-verify
       env:
         HELM_RELEASES: "${{ join(matrix.test.helmreleases, ',') }}"

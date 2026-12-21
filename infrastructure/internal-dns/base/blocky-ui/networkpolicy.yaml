@@ -1,0 +1,58 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: blocky-ui
+  namespace: internal-dns
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: blocky-ui
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        io.kubernetes.pod.namespace: envoy-gateway-system
+        gateway.envoyproxy.io/owning-gateway-name: envoy-gw-private
+    toPorts:
+    - ports:
+      - port: "3000"
+        protocol: TCP
+  - fromEntities:
+    - host
+    toPorts:
+    - ports:
+      - port: "3000"
+        protocol: TCP
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        io.kubernetes.pod.namespace: internal-dns
+        app.kubernetes.io/name: blocky
+      matchExpressions:
+      - key: io.cilium.k8s.policy.cluster
+        operator: In
+        values:
+        - nas
+        - tpi-1
+    toPorts:
+    - ports:
+      - port: "4000"
+        protocol: TCP
+  - toEndpoints:
+    - matchLabels:
+        io.kubernetes.pod.namespace: logging
+        app.kubernetes.io/name: vmauth
+        app.kubernetes.io/instance: read-proxy
+    toPorts:
+    - ports:
+      - port: "9428"
+        protocol: TCP
+  - toEndpoints:
+    - matchLabels:
+        io.kubernetes.pod.namespace: kube-system
+        k8s-app: kube-dns
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: UDP
+      - port: "53"
+        protocol: TCP

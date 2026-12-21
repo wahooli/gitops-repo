@@ -1,3 +1,4 @@
+hostname: blocky-tpi-1
 service:
   tpi-1:
     annotations:
@@ -5,4 +6,7 @@ service:
       service.cilium.io/affinity: "local"
       service.cilium.io/global-sync-endpoint-slices: "true"
     type: ClusterIP
-    portsFrom: main
+    ports:
+    - name: http
+      port: 4000
+      protocol: TCP

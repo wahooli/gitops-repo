@@ -3,7 +3,6 @@ kind: Kustomization
 resources:
 - ../../base/blocky
 - blocky-nas.yaml
-- httproute.yaml
 configMapGenerator:
 - name: blocky-values
   namespace: flux-system

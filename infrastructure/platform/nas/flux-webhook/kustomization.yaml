@@ -1,0 +1,7 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base/flux-webhook
+- service-flux-webhook-nas.yaml
+- service-flux-webhook-tpi-1.yaml
+- httproute.yaml

@@ -2,3 +2,19 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
 - ../../shared/grafana
+configMapGenerator:
+- name: grafana-values
+  namespace: flux-system
+  behavior: merge
+  files:
+  - values.yaml=values.yaml
+- name: grafana-orgs
+  namespace: grafana
+  files:
+  - orgs.py=orgs.py
+  - datasources-box.yaml=datasources-box.yaml
+  - dashboards-box.yaml=dashboards-box.yaml
+  options:
+    disableNameSuffixHash: true
+    annotations:
+      kustomize.toolkit.fluxcd.io/substitute: disabled

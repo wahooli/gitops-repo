@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: authentik-secret-reader
+  namespace: authentik
+  labels:
+    app.kubernetes.io/name: authentik-secret-reader
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: authentik-secret-reader
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    protocol: TCP

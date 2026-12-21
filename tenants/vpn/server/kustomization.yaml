@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- namespace.yaml
+- certificate.yaml
+- externalsecret.yaml
+- deployment.yaml
+- service.yaml
+- envoy-gw-service.yaml
+- clienttrafficpolicy.yaml
+- httproute.yaml
+- networkpolicy.yaml
+configMapGenerator:
+- name: ${tenant_name}-vpn-config
+  namespace: ${tenant_name}-vpn
+  files:
+  - server.conf=config/server.conf
+  - firewall.sh=config/firewall.sh
+  - dnsmasq.conf=config/dnsmasq.conf
+  - haproxy.cfg=config/haproxy.cfg
+  - openvpn-auth-oauth2.yaml=config/openvpn-auth-oauth2.yaml
+  - profile.sh=config/profile.sh
+  - index.html=config/index.html
+  - mime.types=config/mime.types

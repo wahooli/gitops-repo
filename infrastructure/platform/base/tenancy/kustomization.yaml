@@ -6,3 +6,9 @@ resources:
 - validatingpolicy-tenant-rbac.yaml
 - validatingpolicy-tenant-routes.yaml
 - validatingpolicy-tenant-services.yaml
+- validatingpolicy-tenant-monitoring.yaml
+- validatingpolicy-tenant-pdb.yaml
+- validatingpolicy-tenant-envoy.yaml
+- validatingpolicy-tenant-keda.yaml
+- validatingpolicy-tenant-networkpolicy.yaml
+- validatingpolicy-tenant-image.yaml

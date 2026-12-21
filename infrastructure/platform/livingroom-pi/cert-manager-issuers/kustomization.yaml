@@ -21,3 +21,12 @@ patches:
     kind: ClusterIssuer
     metadata:
       name: letsencrypt-staging
+- target:
+    kind: Bundle
+    name: platform-ca-bundle
+  patch: |-
+    $patch: delete
+    apiVersion: trust.cert-manager.io/v1alpha1
+    kind: Bundle
+    metadata:
+      name: platform-ca-bundle

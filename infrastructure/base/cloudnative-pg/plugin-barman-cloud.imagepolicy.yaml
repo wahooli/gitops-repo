@@ -1,0 +1,11 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: plugin-barman-cloud
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: plugin-barman-cloud
+  policy:
+    semver:
+      range: x.x.x

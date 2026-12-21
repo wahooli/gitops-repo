@@ -138,7 +138,8 @@ transforms:
           key != "node_labels" &&
           key != "container_image_id" &&
           key != "pod_annotations" &&
-          key != "namespace_labels"
+          key != "namespace_labels" &&
+          key != "namespace_annotations"
         }
       }
       # coredns specific log parsing, might contain json after loglevel

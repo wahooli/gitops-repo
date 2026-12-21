@@ -4,6 +4,7 @@ resources:
 - namespace.yaml
 - ../../base/grafana
 - httproute.yaml
+- backend.yaml
 - vmservicescrape.yaml
 patches:
 - path: helmrelease.yaml
@@ -15,7 +16,7 @@ configMapGenerator:
 - name: grafana-values
   namespace: flux-system
   files:
-  - values.yaml=values.yaml
+  - values-shared.yaml=values-shared.yaml
   options:
     labels:
       velero.io/exclude-from-backup: "true"

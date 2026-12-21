@@ -2,18 +2,42 @@ apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
   name: tenant-${tenant_name}
-spec:
-  endpointSelector:
+specs:
+- endpointSelector:
     matchLabels:
       k8s:io.kubernetes.pod.namespace: ${tenant_name}
   ingress:
   - fromEndpoints:
     - matchLabels:
-        k8s:io.kubernetes.pod.namespace: ${tenant_name}
-  - fromEndpoints:
-    - matchLabels:
         k8s:io.kubernetes.pod.namespace: envoy-gateway-system
         k8s:gateway.envoyproxy.io/owning-gateway-name: envoy-gw-${tenant_name}
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: cnpg-system
+        k8s:app.kubernetes.io/name: cloudnative-pg
+    toPorts:
+    - ports:
+      - port: '8000'
+        protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: clickhouse-operator
+        k8s:app.kubernetes.io/name: altinity-clickhouse-operator
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: grafana
+        k8s:app.kubernetes.io/name: grafana
+    toPorts:
+    - ports:
+      - port: '8123'
+        protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: keda
+        k8s:app.kubernetes.io/name: keda-operator
+    toPorts:
+    - ports:
+      - port: '8222'
+        protocol: TCP
   ingressDeny:
   - fromEndpoints:
     - matchExpressions:
@@ -24,33 +48,39 @@ spec:
         values:
         - ${tenant_name}
         - envoy-gateway-system
+      - key: k8s:homelab.wahoo.li/tenant-peer
+        operator: DoesNotExist
+    - matchExpressions:
+      - key: k8s:io.cilium.k8s.namespace.labels.homelab.wahoo.li/tenant
+        operator: Exists
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: NotIn
+        values:
+        - ${tenant_name}
   egress:
-  - toEndpoints:
-    - matchLabels:
-        k8s:io.kubernetes.pod.namespace: ${tenant_name}
   - toEndpoints:
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: kube-system
         k8s:k8s-app: kube-dns
     toPorts:
     - ports:
-      - port: "53"
+      - port: '53'
         protocol: UDP
-      - port: "53"
+      - port: '53'
         protocol: TCP
   - toEntities:
     - kube-apiserver
     toPorts:
     - ports:
-      - port: "6443"
+      - port: '6443'
         protocol: TCP
   - toEntities:
     - world
     toPorts:
     - ports:
-      - port: "80"
+      - port: '80'
         protocol: TCP
-      - port: "443"
+      - port: '443'
         protocol: TCP
   egressDeny:
   - toEndpoints:
@@ -62,9 +92,77 @@ spec:
         values:
         - ${tenant_name}
         - kube-system
+      - key: k8s:homelab.wahoo.li/tenant-peer
+        operator: DoesNotExist
+    - matchExpressions:
+      - key: k8s:io.cilium.k8s.namespace.labels.homelab.wahoo.li/tenant
+        operator: Exists
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: NotIn
+        values:
+        - ${tenant_name}
   - toCIDRSet:
     - cidr: 10.0.0.0/8
     - cidr: 100.64.0.0/10
     - cidr: 169.254.0.0/16
     - cidr: 172.16.0.0/12
     - cidr: 192.168.0.0/16
+- endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: ${tenant_name}
+      k8s:homelab.wahoo.li/egress-telemetry: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: monitoring
+        k8s:app.kubernetes.io/name: vmauth
+        k8s:app.kubernetes.io/instance: tenant-${tenant_name}
+    toPorts:
+    - ports:
+      - port: '8427'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: ${tenant_name}
+      k8s:homelab.wahoo.li/egress-s3: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: seaweedfs
+        k8s:app.kubernetes.io/name: seaweedfs-filer
+    toPorts:
+    - ports:
+      - port: '8333'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: ${tenant_name}
+      k8s:homelab.wahoo.li/egress-backup-s3: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: seaweedfs-backup
+        k8s:app.kubernetes.io/name: seaweedfs-filer
+        k8s:app.kubernetes.io/instance: seaweedfs-backup
+      matchExpressions:
+      - key: io.cilium.k8s.policy.cluster
+        operator: In
+        values:
+        - nas
+    toPorts:
+    - ports:
+      - port: '8333'
+        protocol: TCP
+- endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: ${tenant_name}
+      k8s:homelab.wahoo.li/egress-mail: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: default
+        k8s:app.kubernetes.io/instance: mail-relay
+    toPorts:
+    - ports:
+      - port: '587'
+        protocol: TCP

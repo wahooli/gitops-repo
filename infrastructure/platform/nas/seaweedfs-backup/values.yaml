@@ -1,6 +1,6 @@
 image:
   repository: chrislusf/seaweedfs
-  tag: "4.48" # {"$imagepolicy": "flux-system:seaweedfs:tag"}
+  tag: "4.58" # {"$imagepolicy": "flux-system:seaweedfs:tag"}
 fullNameOverride: seaweedfs-backup
 master:
   replicaCount: 1
@@ -51,6 +51,7 @@ postUp:
   - name: nas-backups
   - name: tpi-1-backups
   - name: livingroom-pi-backups
+  - name: box-backups
   podSecurityContext:
     runAsNonRoot: true
     runAsUser: 1000

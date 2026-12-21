@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../../base/cloudnative-pg
+patches:
+- path: helmrelease.yaml
+  target:
+    kind: HelmRelease
+    name: base-cloudnative-pg
+  options:
+    allowNameChange: true
+- path: plugin-barman-cloud.helmrelease.yaml
+  target:
+    kind: HelmRelease
+    name: base-plugin-barman-cloud
+  options:
+    allowNameChange: true

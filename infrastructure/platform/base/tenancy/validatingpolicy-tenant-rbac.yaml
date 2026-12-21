@@ -11,6 +11,8 @@ metadata:
       namespace. RBAC escalation checks already stop tenants from granting
       more than they hold; this stops them from handing that access to users,
       groups (such as system:unauthenticated) or other namespaces' accounts.
+      The one exception is Grafana's ServiceAccount (grafana/grafana), which
+      reads the tenant's dashboard ConfigMaps for the tenant's Grafana org.
 spec:
   validationActions: [Deny, Audit]
   failurePolicy: Fail
@@ -31,5 +33,6 @@ spec:
   - expression: >-
       object.?subjects.orValue([]).all(s,
         s.kind == 'ServiceAccount' &&
-        s.?namespace.orValue(object.metadata.namespace) == object.metadata.namespace)
-    message: Tenant RoleBindings may only bind ServiceAccounts in the tenant namespace.
+        (s.?namespace.orValue(object.metadata.namespace) == object.metadata.namespace ||
+         (s.?namespace.orValue('') == 'grafana' && s.name == 'grafana')))
+    message: Tenant RoleBindings may only bind ServiceAccounts in the tenant namespace, or Grafana's.

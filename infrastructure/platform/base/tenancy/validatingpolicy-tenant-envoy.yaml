@@ -1,0 +1,44 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: tenant-envoy-guardrails
+  annotations:
+    policies.kyverno.io/title: Tenant Envoy Gateway Policy Guardrails
+    policies.kyverno.io/category: Multi-Tenancy
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      A BackendTrafficPolicy in a tenant namespace may only target the
+      tenant's routes, and may only set local rate limits, compression,
+      timeouts and retries. Every other field is refused, new ones included.
+spec:
+  validationActions: [Deny, Audit]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - key: homelab.wahoo.li/tenant
+        operator: Exists
+    resourceRules:
+    - apiGroups: ["gateway.envoyproxy.io"]
+      apiVersions: ["v1alpha1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["backendtrafficpolicies"]
+  variables:
+  - name: routeKinds
+    expression: "['HTTPRoute', 'GRPCRoute']"
+  validations:
+  - expression: >-
+      object.spec.all(k, k in ['targetRefs', 'targetSelectors', 'rateLimit', 'compression', 'compressor', 'timeout', 'retry'])
+    message: Tenant BackendTrafficPolicies may only set targetRefs, targetSelectors, rateLimit, compression, compressor, timeout and retry.
+  - expression: >-
+      object.spec.?targetRefs.orValue([]).all(r, r.group == 'gateway.networking.k8s.io' && r.kind in variables.routeKinds) &&
+      object.spec.?targetSelectors.orValue([]).all(s,
+        s.?group.orValue('gateway.networking.k8s.io') == 'gateway.networking.k8s.io' && s.kind in variables.routeKinds)
+    message: Tenant BackendTrafficPolicies may only target HTTPRoutes and GRPCRoutes.
+  - expression: >-
+      !has(object.spec.rateLimit) ||
+      (object.spec.rateLimit.all(k, k in ['type', 'local']) && object.spec.rateLimit.?type.orValue('Local') == 'Local')
+    message: Tenant rate limits must be local; global rate limits aren't available to tenants.

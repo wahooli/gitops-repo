@@ -13,7 +13,7 @@ global:
 replicaCount: 1
 image:
   repository: ghcr.io/wahooli/docker/patroni-17
-  tag: 4.0.11-1 # {"$imagepolicy": "flux-system:patroni-17:tag"}
+  tag: 4.0.12-1 # {"$imagepolicy": "flux-system:patroni-17:tag"}
 postgresql:
   bootstrap:
     database: authentik # creates a database with this name
@@ -90,7 +90,7 @@ pgbouncer:
   env:
     SERVER_RESET_QUERY: "DISCARD ALL"
     IGNORE_STARTUP_PARAMETERS: extra_float_digits
-    MAX_CLIENT_CONN: 100
+    MAX_CLIENT_CONN: 300
     DEFAULT_POOL_SIZE: 20
     SERVER_LOGIN_RETRY: 10
     QUERY_WAIT_TIMEOUT: 0

@@ -1,0 +1,18 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: authentik-secret-reader
+  namespace: authentik
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: authentik-secret-reader
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        io.kubernetes.pod.namespace: external-secrets
+        app.kubernetes.io/name: external-secrets
+    toPorts:
+    - ports:
+      - port: "8080"
+        protocol: TCP

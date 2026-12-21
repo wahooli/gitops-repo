@@ -1,0 +1,20 @@
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Receiver
+metadata:
+  name: flux-system
+  namespace: flux-system
+spec:
+  type: github
+  events:
+  - "push"
+  secretRef:
+    name: github-repo-webhook-token
+  resourceFilter: >-
+    has(req.ref) && req.ref == 'refs/heads/main' &&
+    (!has(req.commits) || size(req.commits) == 0 || size(req.commits) >= 20 ||
+      req.commits.exists(c, (c.added + c.removed + c.modified).exists(f,
+        f.startsWith('apps/') || f.startsWith('clusters/') ||
+        f.startsWith('infrastructure/') || f.startsWith('tenants/'))))
+  resources:
+  - kind: GitRepository
+    name: flux-system

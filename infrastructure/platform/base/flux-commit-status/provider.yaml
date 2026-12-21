@@ -1,0 +1,11 @@
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Provider
+metadata:
+  name: github-status
+  namespace: flux-system
+spec:
+  type: github
+  address: https://github.com/wahooli/gitops-repo
+  secretRef:
+    name: github-status-token
+  commitStatusExpr: "(has(event.metadata.cluster) ? event.metadata.cluster : 'flux') + '/' + event.involvedObject.name"

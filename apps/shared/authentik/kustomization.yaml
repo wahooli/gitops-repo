@@ -6,6 +6,7 @@ resources:
 - blueprint-apply-job.yaml
 - imagepolicy.yaml
 - httproute.yaml
+- secret-reader
 patches:
 - path: helmrelease.yaml
   target:
