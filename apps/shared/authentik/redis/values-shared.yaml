@@ -140,8 +140,8 @@ haproxy:
   progressDeadlineSeconds: 600
   image:
     repository: ghcr.io/wahooli/docker/haproxy-redis
-    tag: "3.2.29-1" # {"$imagepolicy": "flux-system:haproxy-redis:tag"}
-    digest: sha256:16e6e0ab97b977e550c1d8f0e0b9b1fd48060c5fe5558f9789df750e1dd26631 # {"$imagepolicy": "flux-system:haproxy-redis:digest"}
+    tag: "3.2.29-2" # {"$imagepolicy": "flux-system:haproxy-redis:tag"}
+    digest: sha256:d327f070f1d92c17e8f9c8b979f07878cca84a8f8c1a4f8e6dfe389adbd7625f # {"$imagepolicy": "flux-system:haproxy-redis:digest"}
   podAnnotations:
     secret.reloader.stakater.com/reload: "authentik-redis-server"
   ciliumNetworkPolicies:
