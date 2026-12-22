@@ -28,7 +28,7 @@ spec:
           value: "0"
       initContainers:
       - name: secrets
-        image: ghcr.io/wahooli/docker/openvpn:2.7.10-1 # {"$imagepolicy": "flux-system:tenant-vpn"}
+        image: ghcr.io/wahooli/docker/openvpn:2.7.10-2 # {"$imagepolicy": "flux-system:tenant-vpn"}
         imagePullPolicy: IfNotPresent
         command:
         - sh
@@ -53,7 +53,7 @@ spec:
         - name: run
           mountPath: /run/${tenant_name}-vpn
       - name: openvpn
-        image: ghcr.io/wahooli/docker/openvpn:2.7.10-1 # {"$imagepolicy": "flux-system:tenant-vpn"}
+        image: ghcr.io/wahooli/docker/openvpn:2.7.10-2 # {"$imagepolicy": "flux-system:tenant-vpn"}
         imagePullPolicy: IfNotPresent
         restartPolicy: Always
         args:
@@ -116,7 +116,7 @@ spec:
           mountPath: /tmp
       containers:
       - name: dnsmasq
-        image: ghcr.io/wahooli/docker/openvpn:2.7.10-1 # {"$imagepolicy": "flux-system:tenant-vpn"}
+        image: ghcr.io/wahooli/docker/openvpn:2.7.10-2 # {"$imagepolicy": "flux-system:tenant-vpn"}
         imagePullPolicy: IfNotPresent
         command:
         - dnsmasq
@@ -145,7 +145,7 @@ spec:
           mountPath: /etc/dnsmasq/dnsmasq.conf
           subPath: dnsmasq.conf
       - name: haproxy
-        image: ghcr.io/wahooli/docker/openvpn:2.7.10-1 # {"$imagepolicy": "flux-system:tenant-vpn"}
+        image: ghcr.io/wahooli/docker/openvpn:2.7.10-2 # {"$imagepolicy": "flux-system:tenant-vpn"}
         imagePullPolicy: IfNotPresent
         command:
         - haproxy
