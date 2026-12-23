@@ -59,6 +59,12 @@ spec:
         protocol: TCP
       - port: "80"
         protocol: TCP
+  - toCIDR:
+    - 192.168.253.20/32
+    toPorts:
+    - ports:
+      - port: "8123"
+        protocol: TCP
   # Allow SeaweedFS (local and remote clusters)
   - toEndpoints:
     - matchLabels:
