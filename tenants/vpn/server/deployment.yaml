@@ -172,7 +172,7 @@ spec:
           mountPath: /etc/haproxy/haproxy.cfg
           subPath: haproxy.cfg
       - name: auth
-        image: ghcr.io/jkroepke/openvpn-auth-oauth2:2.4.1 # {"$imagepolicy": "flux-system:openvpn-auth-oauth2"}
+        image: ghcr.io/jkroepke/openvpn-auth-oauth2:2.4.2 # {"$imagepolicy": "flux-system:openvpn-auth-oauth2"}
         imagePullPolicy: IfNotPresent
         args:
         - --config=/etc/openvpn-auth-oauth2/config.yaml
