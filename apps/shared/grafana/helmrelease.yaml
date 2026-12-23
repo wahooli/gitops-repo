@@ -9,7 +9,7 @@ spec:
   targetNamespace: grafana
   chart:
     spec:
-      version: "15.5.1" # {"$imagepolicy": "flux-system:grafana-helm-chart:tag"}
+      version: "15.5.2" # {"$imagepolicy": "flux-system:grafana-helm-chart:tag"}
   valuesFrom:
   - kind: ConfigMap
     name: grafana-values
