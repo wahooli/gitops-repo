@@ -7,3 +7,6 @@ resources:
 - httproute-public.yaml
 - httproute-private.yaml
 - securitypolicy-private.yaml
+images:
+- name: docker.io/binwiederhier/ntfy
+  newTag: v2.39.0 # {"$imagepolicy": "flux-system:ntfy:tag"}
