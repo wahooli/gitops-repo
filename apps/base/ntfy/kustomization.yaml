@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- namespace.yaml
+- deployment.yaml
+- service.yaml
+- imagerepository.yaml
+- imagepolicy.yaml
+configMapGenerator:
+- name: ntfy-config
+  namespace: ntfy
+  files:
+  - server.yml=config/server.yml
+  options:
+    labels:
+      velero.io/exclude-from-backup: "true"

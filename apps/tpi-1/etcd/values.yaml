@@ -166,6 +166,10 @@ ciliumNetworkPolicies:
           app.kubernetes.io/instance: immich-patroni
           app.kubernetes.io/name: patroni
       - matchLabels:
+          io.kubernetes.pod.namespace: ntfy
+          app.kubernetes.io/instance: ntfy-patroni
+          app.kubernetes.io/name: patroni
+      - matchLabels:
           io.kubernetes.pod.namespace: etcd
           app.kubernetes.io/instance: etcd-gateway
           app.kubernetes.io/name: etcd-gateway
@@ -182,6 +186,7 @@ certificates:
     secretTemplate:
       labels:
         velero.io/exclude-from-backup: "true"
+        homelab.wahoo.li/etcd-client: "true"
       annotations:
         reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
         reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "default,authentik,crowdsec,forgejo,immich"
