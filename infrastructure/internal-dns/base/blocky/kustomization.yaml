@@ -22,10 +22,8 @@ configMapGenerator:
   - ads-whitelist.txt=config/lists/ads-whitelist.txt
   - manual-blocklist.txt=config/lists/manual-blocklist.txt
   options:
-    annotations:
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "internal-dns"
+    labels:
+      homelab.wahoo.li/copy-to: internal-dns
 - name: blocky-doh-proxy
   namespace: internal-dns
   files:
