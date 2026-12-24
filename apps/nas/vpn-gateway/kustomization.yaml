@@ -11,14 +11,11 @@ resources:
 - imagepolicy.yaml
 configMapGenerator:
 - name: vpn-gateway-client
-  namespace: vpn-gateway
+  namespace: flux-system
   files:
   - settings.sh=config/settings.sh
   - nat.conf=config/nat.conf
   options:
     disableNameSuffixHash: true
-    annotations:
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "default"
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "default"
+    labels:
+      homelab.wahoo.li/copy-to: default

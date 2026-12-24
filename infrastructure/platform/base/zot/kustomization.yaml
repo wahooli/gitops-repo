@@ -29,11 +29,8 @@ configMapGenerator:
   files:
   - config.json=config.json
   options:
-    annotations:
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "registry"
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "registry"
+    labels:
+      homelab.wahoo.li/copy-to: registry
 configurations:
 - ../../../.config/valuesFrom.yaml
 - configMapRef.yaml

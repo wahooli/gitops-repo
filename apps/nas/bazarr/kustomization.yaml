@@ -22,11 +22,8 @@ configMapGenerator:
 - name: bazarr-env
   namespace: flux-system
   options:
-    annotations:
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "default"
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "default"
+    labels:
+      homelab.wahoo.li/copy-to: default
   envs:
   - .env
 configurations:
