@@ -1,0 +1,15 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: forgejo
+  namespace: forgejo
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: forgejo-public
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: forgejo-private
+  mergeType: StrategicMerge
+  routingType: Service
