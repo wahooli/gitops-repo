@@ -12,20 +12,16 @@ configMapGenerator:
   behavior: merge
   namespace: flux-system
   options:
-    annotations:
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "internal-dns"
+    labels:
+      homelab.wahoo.li/copy-to: internal-dns
   files:
   - named.conf.tpi-1-reverse=config/named.conf.tpi-1-rev-zone
 - name: bind9-zones
   behavior: merge
   namespace: flux-system
   options:
-    annotations:
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "internal-dns"
+    labels:
+      homelab.wahoo.li/copy-to: internal-dns
   files:
   - tpi-1.rev.zone=config/tpi-1.rev.zone
 - name: bind9-values

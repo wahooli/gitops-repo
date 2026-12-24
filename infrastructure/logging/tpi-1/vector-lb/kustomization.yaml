@@ -17,10 +17,7 @@ configMapGenerator:
 - name: vector-lb-config
   namespace: flux-system
   options:
-    annotations:
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "logging"
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "logging"
+    labels:
+      homelab.wahoo.li/copy-to: logging
   files:
   - vector.yaml=config.yaml

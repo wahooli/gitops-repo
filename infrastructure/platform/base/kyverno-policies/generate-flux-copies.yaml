@@ -1,0 +1,50 @@
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
+metadata:
+  name: generate-flux-copies
+  annotations:
+    policies.kyverno.io/title: Copy ConfigMaps and Secrets out of flux-system
+    policies.kyverno.io/category: Flux
+    policies.kyverno.io/description: >-
+      Copies a ConfigMap or Secret in flux-system into the namespace named by its
+      homelab.wahoo.li/copy-to label, and keeps the copy in sync with the source.
+spec:
+  evaluation:
+    synchronize:
+      enabled: true
+    generateExisting:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: flux-system
+    objectSelector:
+      matchExpressions:
+      - key: homelab.wahoo.li/copy-to
+        operator: Exists
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["configmaps", "secrets"]
+  matchConditions:
+  - name: flux-system-source-with-other-target
+    expression: >-
+      object.metadata.namespace == 'flux-system' &&
+      object.metadata.?labels[?'homelab.wahoo.li/copy-to'].orValue('flux-system') != 'flux-system'
+  variables:
+  - name: target
+    expression: object.metadata.labels['homelab.wahoo.li/copy-to']
+  - name: copy
+    expression: >-
+      {
+        "apiVersion": dyn("v1"),
+        "kind": dyn(object.kind),
+        "metadata": dyn({"name": object.metadata.name}),
+        ?"type": object.?type,
+        ?"data": object.?data,
+        ?"binaryData": object.?binaryData,
+        ?"immutable": object.?immutable
+      }
+  generate:
+  - expression: generator.Apply(variables.target, [variables.copy])

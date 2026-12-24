@@ -24,18 +24,15 @@ configMapGenerator:
   options:
     annotations:
       kustomize.toolkit.fluxcd.io/substitute: disabled
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "default"
+    labels:
+      homelab.wahoo.li/copy-to: default
   files:
   - users.ldif=config/export.ldif
 - name: mail-relay-ldap-schemas
   namespace: flux-system
   options:
-    annotations:
-      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "default"
+    labels:
+      homelab.wahoo.li/copy-to: default
   files:
   - postfix-book.ldif=config/postfix-book.ldif
 configurations:
