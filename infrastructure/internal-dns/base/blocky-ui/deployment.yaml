@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: blocky-ui
-        image: ghcr.io/gabeduartem/blocky-ui:2.3.0 # {"$imagepolicy": "flux-system:blocky-ui"}
+        image: ghcr.io/gabeduartem/blocky-ui:2.4.0 # {"$imagepolicy": "flux-system:blocky-ui"}
         imagePullPolicy: IfNotPresent
         env:
         - name: BLOCKY_UI_CONFIG
