@@ -1,0 +1,8 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: ntfy
+  namespace: flux-system
+spec:
+  image: docker.io/binwiederhier/ntfy
+  interval: 24h

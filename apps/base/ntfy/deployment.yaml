@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ntfy
+  namespace: ntfy
+  labels:
+    app.kubernetes.io/name: ntfy
+  annotations:
+    secret.reloader.stakater.com/reload: "ntfy-env,ntfy-auth"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ntfy
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ntfy
+    spec:
+      terminationGracePeriodSeconds: 90
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+      - name: ntfy
+        image: docker.io/binwiederhier/ntfy:v2.39.0 # {"$imagepolicy": "flux-system:ntfy"}
+        imagePullPolicy: IfNotPresent
+        args:
+        - serve
+        env:
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: NTFY_CLUSTER_ADVERTISE_URL
+          value: http://$(POD_IP):2587
+        envFrom:
+        - secretRef:
+            name: ntfy-env
+        - secretRef:
+            name: ntfy-auth
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: cluster
+          containerPort: 2587
+          protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /v1/ready
+            port: http
+          periodSeconds: 5
+          failureThreshold: 1
+        livenessProbe:
+          tcpSocket:
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        resources:
+          requests:
+            cpu: "0"
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        volumeMounts:
+        - name: config
+          mountPath: /etc/ntfy
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: ntfy-config

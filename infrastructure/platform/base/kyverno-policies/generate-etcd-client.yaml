@@ -1,0 +1,45 @@
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
+metadata:
+  name: generate-etcd-client
+  annotations:
+    policies.kyverno.io/title: Copy the etcd Client Certificate
+    policies.kyverno.io/category: Patroni
+    policies.kyverno.io/description: >-
+      Copies the Secret etcd/etcd-client into every namespace labelled
+      homelab.wahoo.li/etcd-client=true, except tenant namespaces, and keeps the
+      copies in sync with the source.
+spec:
+  evaluation:
+    synchronize:
+      enabled: true
+    generateExisting:
+      enabled: true
+  matchConstraints:
+    objectSelector:
+      matchLabels:
+        homelab.wahoo.li/etcd-client: "true"
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["namespaces", "secrets"]
+  matchConditions:
+  - name: labelled-namespace-or-source
+    expression: >-
+      object.metadata.?labels[?'homelab.wahoo.li/etcd-client'].orValue('') == 'true' &&
+      (object.kind == 'Namespace'
+        ? !object.metadata.?labels[?'homelab.wahoo.li/tenant'].hasValue()
+        : object.metadata.namespace == 'etcd' && object.metadata.name == 'etcd-client')
+  variables:
+  - name: source
+    expression: resource.Get("v1", "secrets", "etcd", "etcd-client")
+  - name: targets
+    expression: >-
+      object.kind == 'Namespace'
+        ? [dyn(object.metadata.name)]
+        : dyn(resource.List("v1", "namespaces", "").items).filter(n,
+            n.metadata.?labels[?'homelab.wahoo.li/etcd-client'].orValue('') == 'true' &&
+            !n.metadata.?labels[?'homelab.wahoo.li/tenant'].hasValue()).map(n, n.metadata.name)
+  generate:
+  - expression: variables.targets.all(ns, generator.Apply(ns, [variables.source]))

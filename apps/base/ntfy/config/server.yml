@@ -1,0 +1,9 @@
+base-url: "https://ntfy.${domain_wahoo_li:=wahoo.li}"
+listen-http: ":8080"
+behind-proxy: true
+log-format: json
+database-url: "postgres://ntfy@ntfy-patroni-proxy.ntfy.svc.cluster.local:5432/ntfy?sslmode=require&pool_conn_max_lifetime=15m"
+auth-default-access: deny-all
+enable-login: true
+require-login: true
+cluster-listen: ":2587"

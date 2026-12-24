@@ -1,0 +1,30 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ntfy--ntfy-patroni
+  namespace: flux-system
+spec:
+  dependsOn:
+  - name: cert-manager--cert-manager
+    namespace: flux-system
+  - name: reflector--reflector
+    namespace: flux-system
+  - name: etcd--etcd
+    namespace: flux-system
+  releaseName: ntfy-patroni
+  interval: 5m
+  install:
+    timeout: 15m
+  targetNamespace: ntfy
+  valuesFrom:
+  - kind: ConfigMap
+    name: ntfy-patroni-values
+    valuesKey: values-shared.yaml
+  - kind: ConfigMap
+    name: ntfy-patroni-values
+    optional: true
+    valuesKey: values.yaml
+  - kind: ConfigMap
+    name: ntfy-patroni-helmrelease-overrides
+    optional: true
+    valuesKey: values.yaml
