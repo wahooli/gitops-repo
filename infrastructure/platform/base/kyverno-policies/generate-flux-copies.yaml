@@ -3,10 +3,10 @@ kind: GeneratingPolicy
 metadata:
   name: generate-flux-copies
   annotations:
-    policies.kyverno.io/title: Copy ConfigMaps and Secrets out of flux-system
+    policies.kyverno.io/title: Copy ConfigMaps out of flux-system
     policies.kyverno.io/category: Flux
     policies.kyverno.io/description: >-
-      Copies a ConfigMap or Secret in flux-system into the namespace named by its
+      Copies a ConfigMap in flux-system into the namespace named by its
       homelab.wahoo.li/copy-to label, and keeps the copy in sync with the source.
 spec:
   evaluation:
@@ -26,7 +26,7 @@ spec:
     - apiGroups: [""]
       apiVersions: ["v1"]
       operations: ["CREATE", "UPDATE"]
-      resources: ["configmaps", "secrets"]
+      resources: ["configmaps"]
   matchConditions:
   - name: flux-system-source-with-other-target
     expression: >-
@@ -41,7 +41,6 @@ spec:
         "apiVersion": dyn("v1"),
         "kind": dyn(object.kind),
         "metadata": dyn({"name": object.metadata.name}),
-        ?"type": object.?type,
         ?"data": object.?data,
         ?"binaryData": object.?binaryData,
         ?"immutable": object.?immutable
