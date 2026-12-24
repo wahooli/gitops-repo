@@ -4,6 +4,7 @@ metadata:
   name: crowdsec
   labels:
     internal-services: "true"
+    homelab.wahoo.li/etcd-client: "true"
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
     kustomize.toolkit.fluxcd.io/ssa: merge
