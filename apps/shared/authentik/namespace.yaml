@@ -4,3 +4,4 @@ metadata:
   name: authentik
   labels:
     internal-services: "true"
+    homelab.wahoo.li/etcd-client: "true"
