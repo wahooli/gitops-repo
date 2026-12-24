@@ -18,11 +18,6 @@ postgresql:
     database: forgejo
     username: forgejo
     password: ${forgejo_database_password}
-secrets:
-  etcd-client:
-    annotations:
-      reflector.v1.k8s.emberstack.com/reflects: "etcd/etcd-client"
-      reflector.v1.k8s.emberstack.com/reflected-version: ""
 certificates:
   server:
     secretTemplate:
@@ -57,7 +52,7 @@ podAnnotations:
   pre.hook.backup.velero.io/container: patroni
   post.hook.restore.velero.io/container: patroni
   pre.hook.backup.velero.io/command: '["/bin/bash", "/backup-scripts/pre-backup.sh"]'
-  secret.reloader.stakater.com/reload: "forgejo-patroni-etcd-client,patroni-server"
+  secret.reloader.stakater.com/reload: "etcd-client,forgejo-patroni-server"
   configmap.reloader.stakater.com/reload: "pgbouncer-env"
 ssl:
   enabled: true
@@ -215,7 +210,7 @@ persistence:
     - path: /home/postgres/certs/etcd
       readOnly: true
     spec:
-      useFromChart: true
+      useFromChart: false
       secret:
         name: etcd-client
         optional: false

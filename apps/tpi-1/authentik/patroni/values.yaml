@@ -10,13 +10,3 @@ haproxy:
   progressDeadlineSeconds: 600
 
 progressDeadlineSeconds: 600
-
-secrets: null
-
-podAnnotations:
-  secret.reloader.stakater.com/reload: "etcd-client,authentik-patroni-server"
-
-persistence:
-  etcd-tls:
-    spec:
-      useFromChart: false
