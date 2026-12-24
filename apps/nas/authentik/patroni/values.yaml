@@ -6,9 +6,7 @@ haproxy:
 
 progressDeadlineSeconds: 600
 
-secrets:
-  etcd-client:
-    enabled: false
+secrets: null
 
 podAnnotations:
   secret.reloader.stakater.com/reload: "etcd-client,authentik-patroni-server"
