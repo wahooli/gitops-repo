@@ -9,5 +9,8 @@
 !ci/minimal-requests.yaml
 !ci/release-notes.yaml
 !ci/kyverno-check.py
+!ci/tenant-policies-bundle.py
+!ci/tenant-policies-smoke
+!ci/tenant-policies-smoke/*.yaml
 !bootstrap-flux.sh.d/
 !create-cluster.sh.d/

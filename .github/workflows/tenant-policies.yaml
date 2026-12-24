@@ -1,0 +1,64 @@
+name: Tenant policies
+
+on:
+  push:
+    branches: [main]
+    paths:
+    - "infrastructure/base/kyverno-policies/**"
+    - "infrastructure/base/kyverno/helmrepository.yaml"
+    - "infrastructure/core/base/kyverno/helmrelease.yaml"
+    - "infrastructure/platform/*/kyverno-policies/**"
+    - "infrastructure/platform/*/tenancy/**"
+    - "tenants/base/namespace.yaml"
+    - "scripts/ci/tenant-policies-*"
+    - "scripts/ci/tenant-policies-smoke/**"
+    - ".github/workflows/tenant-policies.yaml"
+  pull_request:
+    paths:
+    - "infrastructure/base/kyverno-policies/**"
+    - "infrastructure/base/kyverno/helmrepository.yaml"
+    - "infrastructure/core/base/kyverno/helmrelease.yaml"
+    - "infrastructure/platform/*/kyverno-policies/**"
+    - "infrastructure/platform/*/tenancy/**"
+    - "tenants/base/namespace.yaml"
+    - "scripts/ci/tenant-policies-*"
+    - "scripts/ci/tenant-policies-smoke/**"
+    - ".github/workflows/tenant-policies.yaml"
+  workflow_dispatch:
+
+concurrency:
+  group: tenant-policies-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v7.0.1
+    - name: Build bundles
+      run: |
+        python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet --user pyyaml
+        for cluster in nas tpi-1; do
+          scripts/ci/tenant-policies-bundle.py "$cluster" dist
+        done
+    - name: Smoke test
+      run: |
+        for cluster in nas tpi-1; do
+          scripts/ci/tenant-policies-smoke.sh "dist/tenant-policies-$cluster"
+        done
+    - name: Publish the tenant-policies release
+      if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        notes="Kyverno policies that apply to tenant namespaces, rendered per cluster from ${GITHUB_SHA}. Replaced on every change."
+        git tag -f tenant-policies "$GITHUB_SHA"
+        git push -f origin refs/tags/tenant-policies
+        if gh release view tenant-policies >/dev/null 2>&1; then
+          gh release edit tenant-policies --notes "$notes"
+        else
+          gh release create tenant-policies --title "Tenant policies" --notes "$notes" --latest=false
+        fi
+        gh release upload tenant-policies dist/*.tar.gz --clobber
