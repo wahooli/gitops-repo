@@ -4,6 +4,7 @@ resources:
 - ../../../base/kyverno-policies
 - clusterrole-generate-secrets.yaml
 - generate-etcd-client.yaml
+- generate-flux-copies.yaml
 - policyexception-infrastructure.yaml
 - policyexception-root-by-design.yaml
 - policyexception-forgejo-runner.yaml

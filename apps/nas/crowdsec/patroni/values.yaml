@@ -25,11 +25,6 @@ postgresql:
       90_grant_create_schema.sh: |
         #!/bin/bash
         psql -d crowdsec -c "GRANT CREATE on SCHEMA public TO crowdsec;"
-# secrets:
-#   etcd-client:
-#     annotations:
-#       reflector.v1.k8s.emberstack.com/reflects: "etcd/etcd-client"
-#       reflector.v1.k8s.emberstack.com/reflected-version: ""
 certificates:
   server:
     secretTemplate:
