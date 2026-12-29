@@ -1,5 +1,5 @@
 image:
-  tag: "v0.38.0" # {"$imagepolicy": "flux-system:blocky:tag"}
+  tag: "v0.39.0" # {"$imagepolicy": "flux-system:blocky:tag"}
 podMonitor:
   create: true
   jobLabel: app.kubernetes.io/name
@@ -58,7 +58,7 @@ persistence:
         name: blocky-doh-proxy
 sidecars:
   doh-proxy:
-    image: docker.io/haproxy:3.2.29 # {"$imagepolicy": "flux-system:blocky-doh-proxy"}
+    image: docker.io/haproxy:3.2.31 # {"$imagepolicy": "flux-system:blocky-doh-proxy"}
     securityContext:
       allowPrivilegeEscalation: false
       readOnlyRootFilesystem: true
