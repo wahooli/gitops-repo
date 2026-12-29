@@ -74,6 +74,15 @@ volume:
     fsGroup: 1000
     fsGroupChangePolicy: OnRootMismatch
 filer:
+  podAnnotations:
+    secret.reloader.stakater.com/reload: "seaweedfs-shared,seaweedfs-s3-config"
+  env:
+    WEED_S3_SSE_KEY:
+      valueFrom:
+        secretKeyRef:
+          name: seaweedfs-s3-config
+          key: sse-key
+          optional: true
   containers:
     healthcheck:
       image:
@@ -100,6 +109,15 @@ filer:
       annotations:
         service.cilium.io/global: "true"
         # service.cilium.io/affinity: "local"
+    s3:
+      type: ClusterIP
+      ports:
+      - name: s3
+        port: 8333
+        protocol: TCP
+        serviceOnly: true
+      annotations:
+        service.cilium.io/global: "true"
   args:
   - -dirListLimit=100000
   - -s3.config=/etc/seaweedfs/s3.json
@@ -109,7 +127,7 @@ filer:
       - path: /etc/seaweedfs/s3.json
         subPath: s3.json
       spec:
-        configMap:
+        secret:
           name: seaweedfs-s3-config
           defaultMode: 0444
     data:

@@ -1,0 +1,34 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: s3-box
+  namespace: seaweedfs
+spec:
+  parentRefs:
+  - name: envoy-gw-private
+    namespace: envoy-gateway-system
+    sectionName: wahooli-https
+  hostnames:
+  - "s3.${domain_wahoo_li:=wahoo.li}"
+  rules:
+  - matches:
+    - method: PUT
+      path: &upload
+        type: RegularExpression
+        value: /box-(media-raw|documents-private)/[0-9a-f-]+
+      queryParams: &signed
+      - type: RegularExpression
+        name: X-Amz-Signature
+        value: "[0-9a-f]+"
+    - method: OPTIONS
+      path: *upload
+      queryParams: *signed
+    filters:
+    - type: RequestHeaderModifier
+      requestHeaderModifier:
+        remove:
+        - Cookie
+        - Authorization
+    backendRefs:
+    - name: seaweedfs-filer-s3
+      port: 8333
