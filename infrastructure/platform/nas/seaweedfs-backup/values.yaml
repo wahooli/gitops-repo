@@ -4,6 +4,11 @@ image:
 fullNameOverride: seaweedfs-backup
 master:
   replicaCount: 1
+  persistence:
+    data:
+      spec:
+        persistentVolumeClaim:
+          claimName: seaweedfs-backup-master
   resources:
     requests:
       memory: 128Mi

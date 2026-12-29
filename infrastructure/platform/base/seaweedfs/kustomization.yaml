@@ -5,6 +5,7 @@ resources:
 - namespace.yaml
 - imagerepository-restic.yaml
 - imagepolicy-restic.yaml
+- persistentvolumeclaim-master.yaml
 - backend-filer.yaml
 - httproute-filer.yaml
 - httproute-s3-box.yaml

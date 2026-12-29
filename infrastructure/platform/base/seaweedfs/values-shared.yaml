@@ -22,6 +22,11 @@ master:
         limits:
           memory: 48Mi
   replicaCount: 1
+  persistence:
+    data:
+      spec:
+        persistentVolumeClaim:
+          claimName: seaweedfs-master
   resources:
     requests:
       memory: 48Mi
