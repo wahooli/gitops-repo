@@ -3,8 +3,15 @@ kind: HTTPRoute
 metadata:
   name: s3-box
   namespace: seaweedfs
+  labels:
+    homelab.wahoo.li/exposure: public
+  annotations:
+    external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
 spec:
   parentRefs:
+  - name: envoy-gw
+    namespace: envoy-gateway-system
+    sectionName: wahooli-https
   - name: envoy-gw-private
     namespace: envoy-gateway-system
     sectionName: wahooli-https

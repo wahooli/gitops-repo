@@ -10,3 +10,11 @@ data:
         enabled: false
       zot-registry:
         enabled: false
+      box-media-raw:
+        enabled: false
+      box-media-public:
+        enabled: false
+      box-documents-private:
+        enabled: false
+      box-documents-redacted:
+        enabled: false
