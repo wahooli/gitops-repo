@@ -193,6 +193,7 @@ config:
       filter: |
         evt.Meta.program == 'envoy-gateway' and
         evt.Meta.http_status matches "^(301|302|400|403|404|405|421)$"
+        and not (evt.Meta.target_fqdn == 's3.${domain_wahoo_li:=wahoo.li}' and evt.Meta.http_status in ['400', '403'])
       labels:
         remediation: true
         behavior: "http:scan"
