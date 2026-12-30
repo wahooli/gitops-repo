@@ -9,4 +9,4 @@ resources:
 - securitypolicy-private.yaml
 images:
 - name: docker.io/binwiederhier/ntfy
-  newTag: v2.40.0 # {"$imagepolicy": "flux-system:ntfy:tag"}
+  newTag: v2.41.0 # {"$imagepolicy": "flux-system:ntfy:tag"}
