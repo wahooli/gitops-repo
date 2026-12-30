@@ -8,8 +8,8 @@ resources:
 - persistentvolumeclaim-master.yaml
 - backend-filer.yaml
 - httproute-filer.yaml
-- httproute-s3-box.yaml
-- backendtrafficpolicy-s3-box.yaml
+- httproute-s3.yaml
+- backendtrafficpolicy-s3.yaml
 patches:
 - path: helmrelease.yaml
   target:

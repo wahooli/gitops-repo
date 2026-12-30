@@ -4,6 +4,8 @@ resources:
 - namespace.yaml
 - helmrepository.yaml
 - helmrelease.yaml
+- imagerepository.yaml
+- imagepolicy.yaml
 configMapGenerator:
 - name: envoy-gateway-values
   namespace: flux-system

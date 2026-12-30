@@ -1,13 +1,13 @@
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:
-  name: s3-box
+  name: seaweedfs-s3
   namespace: seaweedfs
 spec:
   targetRefs:
   - group: gateway.networking.k8s.io
     kind: HTTPRoute
-    name: s3-box
+    name: seaweedfs-s3
   mergeType: StrategicMerge
   routingType: Service
   rateLimit:

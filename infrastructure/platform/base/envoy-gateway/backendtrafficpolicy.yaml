@@ -11,6 +11,6 @@ spec:
   - group: gateway.networking.k8s.io
     kind: Gateway
     name: envoy-gw-private
-  compression:
+  compressor:
   - type: Gzip
   - type: Brotli
