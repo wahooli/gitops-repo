@@ -1,10 +1,8 @@
 image:
-  tag: "6.0.1" # {"$imagepolicy": "flux-system:jellyplex-watched:tag"}
-
+  tag: "9.1.0" # {"$imagepolicy": "flux-system:jellyplex-watched:tag"}
 global:
   labels:
     app.kubernetes.io/part-of: jellyplex-watched
-
 # sidecars:
 #   prometheus-plex-exporter:
 #     image: ghcr.io/jsclayton/prometheus-plex-exporter:main@sha256:18ef1b2197efbcb75bd7276380955760995f10a9fbe55106809a6fcff91c2940
@@ -44,12 +42,10 @@ global:
 #       periodSeconds: 10
 #       successThreshold: 1
 #       timeoutSeconds: 1
-
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 100
   runAsGroup: 101
-
 hostname: jellyplex-watched
 progressDeadlineSeconds: 600
 dnsConfig:
@@ -57,7 +53,6 @@ dnsConfig:
   - name: ndots
     value: "1"
   - name: edns0
-
 envFrom:
   envs:
     type: configMap
@@ -67,7 +62,6 @@ envFrom:
     type: secret
     useFromChart: false
     name: jellyplex-watched-tokens
-
 service:
   main:
     type: ClusterIP

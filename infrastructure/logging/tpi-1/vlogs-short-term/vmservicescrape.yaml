@@ -13,4 +13,4 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/instance: victoria-logs-short-term
-      app: server
+      app.kubernetes.io/name: victoria-logs-single
