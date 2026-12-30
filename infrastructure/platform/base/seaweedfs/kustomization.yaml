@@ -5,8 +5,11 @@ resources:
 - namespace.yaml
 - imagerepository-restic.yaml
 - imagepolicy-restic.yaml
+- persistentvolumeclaim-master.yaml
 - backend-filer.yaml
 - httproute-filer.yaml
+- httproute-s3.yaml
+- backendtrafficpolicy-s3.yaml
 patches:
 - path: helmrelease.yaml
   target:

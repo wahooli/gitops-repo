@@ -58,6 +58,7 @@ Available clusters are the directories under `clusters/`.
 | `scripts/deploy-mesh.sh` | Orchestrates all clusters and syncs Cilium CA across them for ClusterMesh |
 | `scripts/create-artifact.sh` | Pushes repo manifests to the local OCI registry |
 | `scripts/delete-cluster.sh` | Tears down a cluster and its associated containers |
+| `scripts/seaweedfs-s3-identity.sh` | Gives a project its own S3 key on SeaweedFS, on NAS and tpi-1 |
 
 ## Secrets and Ansible
 

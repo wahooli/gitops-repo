@@ -3,3 +3,5 @@ kind: Kustomization
 resources:
 - ../../../base/victoria-metrics/imagerepositories/victoria-logs/imagerepository.yaml
 - ../../../base/victoria-metrics/imagerepositories/victoria-logs/imagepolicy.yaml
+- ../../../base/victoria-metrics/victoria-logs-single.imagerepository.yaml
+- ../../../base/victoria-metrics/victoria-logs-single.imagepolicy.yaml

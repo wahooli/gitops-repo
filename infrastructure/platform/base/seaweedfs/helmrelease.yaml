@@ -12,7 +12,7 @@ spec:
           enabled: true
           spec:
             useFromChart: false
-            configMap:
+            secret:
               name: seaweedfs-s3-config
   dependsOn:
   - name: cert-manager--cert-manager

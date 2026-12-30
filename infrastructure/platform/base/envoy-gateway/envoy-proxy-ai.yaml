@@ -17,6 +17,8 @@ spec:
             path: "%REQ(X-ENVOY-ORIGINAL-PATH?:PATH)%"
             protocol: "%PROTOCOL%"
             status: "%RESPONSE_CODE%"
+            response_flags: "%RESPONSE_FLAGS%"
+            response_details: "%RESPONSE_CODE_DETAILS%"
             bytes_received: "%BYTES_RECEIVED%"
             bytes_sent: "%BYTES_SENT%"
             duration_ms: "%DURATION%"

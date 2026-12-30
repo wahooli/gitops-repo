@@ -294,6 +294,12 @@ transforms:
             structured.timestamp = parsed_ts
           }
         }
+        if is_string(structured.path) {
+          structured.path = replace(string!(structured.path), r'(?i)X-Plex-Token=[^&\s]*', "X-Plex-Token=REDACTED")
+        }
+        if is_string(structured.message) {
+          structured.message = replace(string!(structured.message), r'(?i)X-Plex-Token=[^&\s]*', "X-Plex-Token=REDACTED")
+        }
         structured.gateway = .kubernetes.pod_labels.gateway_envoyproxy_io_owning_gateway_name
         del(.kubernetes.pod_labels.app_kubernetes_io_component)
         del(.kubernetes.pod_labels.app_kubernetes_io_managed_by)

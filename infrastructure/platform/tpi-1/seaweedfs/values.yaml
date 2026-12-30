@@ -73,9 +73,22 @@ postUp:
   - name: forgejo-s3-data
     replication: "001"
   - name: zot-registry
+  - name: box-media-raw
+    ttl: 7d
+    volumeGrowthCount: 1
+  - name: box-media-public
+    volumeGrowthCount: 1
+  - name: box-documents-private
+    ttl: 30d
+    volumeGrowthCount: 1
+  - name: box-documents-redacted
+    volumeGrowthCount: 1
 
 filer:
   service:
+    s3:
+      annotations:
+        service.cilium.io/affinity: "remote"
     lb:
       annotations:
         service.cilium.io/global: "true"

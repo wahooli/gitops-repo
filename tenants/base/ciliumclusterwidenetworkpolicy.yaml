@@ -130,6 +130,12 @@ specs:
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: seaweedfs
         k8s:app.kubernetes.io/name: seaweedfs-filer
+      matchExpressions:
+      - key: io.cilium.k8s.policy.cluster
+        operator: In
+        values:
+        - nas
+        - tpi-1
     toPorts:
     - ports:
       - port: '8333'

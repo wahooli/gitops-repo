@@ -43,6 +43,9 @@ volume:
             storage: 1Ti
 filer:
   service:
+    s3:
+      annotations:
+        service.cilium.io/affinity: "local"
     nas:
       annotations:
         service.cilium.io/global: "true"
@@ -65,6 +68,26 @@ filerSync:
     args:
     - -a.path=/buckets/zot-registry
     - -b.path=/buckets/zot-registry
+  box-media-raw:
+    enabled: true
+    args:
+    - -a.path=/buckets/box-media-raw
+    - -b.path=/buckets/box-media-raw
+  box-media-public:
+    enabled: true
+    args:
+    - -a.path=/buckets/box-media-public
+    - -b.path=/buckets/box-media-public
+  box-documents-private:
+    enabled: true
+    args:
+    - -a.path=/buckets/box-documents-private
+    - -b.path=/buckets/box-documents-private
+  box-documents-redacted:
+    enabled: true
+    args:
+    - -a.path=/buckets/box-documents-redacted
+    - -b.path=/buckets/box-documents-redacted
   __base__:
     resources:
       requests:
@@ -104,8 +127,22 @@ postUp:
   collections:
   - name: forgejo-s3-data
   - name: zot-registry
+  - name: box-media-raw
+    ttl: 7d
+    volumeGrowthCount: 1
+  - name: box-media-public
+    volumeGrowthCount: 1
+  - name: box-documents-private
+    ttl: 30d
+    volumeGrowthCount: 1
+  - name: box-documents-redacted
+    volumeGrowthCount: 1
 resticBackup:
   enabled: true
+  exclude:
+  - box-media-raw
+  - box-documents-private
+  - box-documents-redacted
   schedule: "15 * * * *" # every hour past 15 minutes
   restoreHook:
     enabled: false

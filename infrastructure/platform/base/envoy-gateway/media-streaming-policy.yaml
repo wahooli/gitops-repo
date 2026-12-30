@@ -13,5 +13,5 @@ spec:
     name: jellyfin
   timeout:
     http:
-      connectionIdleTimeout: 3600s
+      connectionIdleTimeout: 15s
       requestTimeout: 0s
