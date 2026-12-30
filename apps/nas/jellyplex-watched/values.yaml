@@ -62,6 +62,10 @@ envFrom:
     type: secret
     useFromChart: false
     name: jellyplex-watched-tokens
+
+env:
+  LOGFILE: /tmp/log.log
+  MARK_FILE: /tmp/mark.log
 service:
   main:
     type: ClusterIP
