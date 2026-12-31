@@ -96,6 +96,17 @@ configMaps:
           echo "Symlinked $name into Plex lib directory"
         fi
       done
+- name: log-tail
+  data:
+    log-tail.sh: |
+      #!/usr/bin/with-contenv bash
+      cd "/config/Library/Application Support/Plex Media Server/Logs" || exec sleep 30
+      for f in *.log; do
+        [[ $f =~ \.[0-9]+\.log$ ]] && continue
+        name=$(basename "$f" .log)
+        tail -n0 -F "$f" | grep --line-buffered -vE ' (Request|Completed): \[|NotificationStream|\[PlexMatch\]' | sed -u -E "s/((token|apikey|api_key)=)[^&[:space:]]*/\1REDACTED/Ig; s/^/$name: /" &
+      done
+      wait
 - name: library-import-initscript
   data:
     import-config.sh: |
@@ -222,6 +233,15 @@ persistence:
       configMap:
         name: nvidia-plex-fix
         defaultMode: 0777
+  log-tail:
+    enabled: true
+    mount:
+    - path: /custom-services.d/log-tail.sh
+      subPath: log-tail.sh
+    spec:
+      configMap:
+        name: log-tail
+        defaultMode: 0755
   initcontainer-entrypoint:
     enabled: true
     spec:
