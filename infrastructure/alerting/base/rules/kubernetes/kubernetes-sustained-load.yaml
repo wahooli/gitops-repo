@@ -42,6 +42,8 @@ spec:
         (
           kube_pod_container_resource_limits{resource="cpu", job="kube-state-metrics"} > 0
         )
+        unless on (namespace, container)
+        label_set(hour(time() + timezone_offset("Europe/Helsinki")) >= 2 < 6, "namespace", "default", "container", "plex")
       for: 1h
       labels:
         severity: warning
