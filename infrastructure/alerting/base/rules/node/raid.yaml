@@ -1,0 +1,29 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: node-raid
+  namespace: alerting
+spec:
+  groups:
+  - name: node-raid
+    rules:
+    - alert: NodeRAIDDegraded
+      annotations:
+        description: RAID array {{ $labels.device }} on {{ $labels.instance }} {{ with $labels.clustername -}} ({{ . }}) {{- end }} has {{ $value }} fewer active disks than it needs.
+        summary: RAID array is degraded.
+      expr: |-
+        (
+          node_md_disks_required
+            - ignoring (state) node_md_disks{state="active"}
+        ) > 0
+      for: 5m
+      labels:
+        severity: critical
+    - alert: NodeRAIDDiskFailed
+      annotations:
+        description: RAID array {{ $labels.device }} on {{ $labels.instance }} {{ with $labels.clustername -}} ({{ . }}) {{- end }} has {{ $value }} failed disk(s).
+        summary: A disk in a RAID array failed.
+      expr: node_md_disks{state="failed"} > 0
+      for: 1m
+      labels:
+        severity: critical

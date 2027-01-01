@@ -15,6 +15,7 @@ resources:
 - rules/kubernetes/kubernetes-storage.yaml
 - rules/kubernetes/kubernetes-sustained-load.yaml
 - rules/node/filesystem.yaml
+- rules/node/raid.yaml
 - rules/kyverno/policy-enforcement.yaml
 - rules/log-count.yaml
 - rules/envoy-gateway/access-logs.yaml
