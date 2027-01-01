@@ -85,7 +85,9 @@ pgbouncer:
     SERVER_RESET_QUERY: "DISCARD ALL"
     IGNORE_STARTUP_PARAMETERS: extra_float_digits
     MAX_CLIENT_CONN: 300
-    DEFAULT_POOL_SIZE: 20
+    # session mode: every open authentik connection holds a server connection; 20 filled up and new
+    # connections waited RESERVE_POOL_TIMEOUT (3s) or longer. max_connections is 500.
+    DEFAULT_POOL_SIZE: 50
     SERVER_LOGIN_RETRY: 10
     QUERY_WAIT_TIMEOUT: 0
     RESERVE_POOL_SIZE: 5
