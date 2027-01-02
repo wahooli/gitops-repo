@@ -5,3 +5,20 @@ metadata:
   namespace: flux-system
 spec:
   wait: true
+  patches:
+  - target:
+      kind: DaemonSet
+      name: kube-multus-ds
+    patch: |
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: kube-multus-ds
+      spec:
+        template:
+          spec:
+            containers:
+            - name: kube-multus
+              resources:
+                limits:
+                  memory: 100Mi
