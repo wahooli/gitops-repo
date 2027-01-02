@@ -1,0 +1,13 @@
+fullnameOverride: generic-device-plugin
+image:
+  repository: ghcr.io/squat/generic-device-plugin
+  tag: "0.3.0"
+  pullPolicy: IfNotPresent
+deployPodMonitor: false
+resources:
+  requests:
+    cpu: "0"
+    memory: 10Mi
+  limits:
+    cpu: 50m
+    memory: 20Mi

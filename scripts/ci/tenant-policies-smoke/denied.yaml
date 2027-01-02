@@ -9,3 +9,15 @@ spec:
     app.kubernetes.io/name: web
   ports:
   - port: 80
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: knative
+  namespace: smoke
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: onnx
+      storageUri: pvc://models/model

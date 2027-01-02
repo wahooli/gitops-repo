@@ -139,3 +139,8 @@ rules:
   resources:
   - clickhousekeeperinstallations
   verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [serving.kserve.io]
+  resources:
+  - inferenceservices
+  - servingruntimes
+  verbs: [get, list, watch, create, update, patch, delete]

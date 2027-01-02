@@ -1,0 +1,25 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: base-generic-device-plugin
+  namespace: flux-system
+  annotations:
+    homelab.wahoo.li/base-helmrelease: generic-device-plugin
+spec:
+  releaseName: base-generic-device-plugin
+  targetNamespace: kube-system
+  chart:
+    spec:
+      chart: generic-device-plugin
+      sourceRef:
+        kind: HelmRepository
+        name: generic-device-plugin
+        namespace: flux-system
+      interval: 24h
+  install:
+    remediation:
+      retries: -1
+  valuesFrom:
+  - kind: ConfigMap
+    name: generic-device-plugin-values
+    valuesKey: values-base.yaml
