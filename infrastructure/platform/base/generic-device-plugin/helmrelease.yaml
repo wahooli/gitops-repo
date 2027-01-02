@@ -15,5 +15,7 @@ spec:
       groups:
       - count: 2
         paths:
+        - path: /dev/dri/by-id/rknpu-card
+          mountPath: /dev/dri/card1
         - path: /dev/dri/by-id/rknpu-render
           mountPath: /dev/dri/renderD129
