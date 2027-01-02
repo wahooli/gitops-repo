@@ -11,5 +11,6 @@ spec:
     requests.storage: ${tenant_quota_storage:=50Gi}
     persistentvolumeclaims: "${tenant_quota_pvcs:=10}"
     pods: "${tenant_quota_pods:=30}"
+    requests.devic.es/rknpu: "${tenant_quota_rknpu:=0}"
     services.loadbalancers: "0"
     services.nodeports: "0"

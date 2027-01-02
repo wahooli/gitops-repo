@@ -1,0 +1,19 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kube-system--generic-device-plugin
+  namespace: flux-system
+spec:
+  releaseName: generic-device-plugin
+  interval: 10m
+  chart:
+    spec:
+      version: "0.2.2"
+  values:
+    devices:
+    - name: rknpu
+      groups:
+      - count: 2
+        paths:
+        - path: /dev/dri/by-id/rknpu-render
+          mountPath: /dev/dri/renderD129
