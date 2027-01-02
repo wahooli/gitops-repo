@@ -1,0 +1,36 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: tenant-kserve-guardrails
+  annotations:
+    policies.kyverno.io/title: Tenant KServe Guardrails
+    policies.kyverno.io/category: Multi-Tenancy
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      The KServe controller creates what an InferenceService asks for with its
+      own rights. In a tenant namespace, an InferenceService must use the
+      Standard deployment mode, so no Knative Service is made, and be
+      cluster-local, so no Ingress is made.
+spec:
+  validationActions: [Deny, Audit]
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - key: homelab.wahoo.li/tenant
+        operator: Exists
+    resourceRules:
+    - apiGroups: ["serving.kserve.io"]
+      apiVersions: ["v1beta1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["inferenceservices"]
+  validations:
+  - expression: >-
+      object.metadata.?annotations[?'serving.kserve.io/deploymentMode'].orValue('') in ['Standard', 'RawDeployment']
+    message: Tenant InferenceServices must set the annotation serving.kserve.io/deploymentMode to Standard.
+  - expression: >-
+      object.metadata.?labels[?'networking.kserve.io/visibility'].orValue('') == 'cluster-local'
+    message: Tenant InferenceServices must carry the label networking.kserve.io/visibility=cluster-local.

@@ -32,3 +32,19 @@ spec:
             memory: 64Mi
           limits:
             memory: 128Mi
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: model
+  namespace: smoke
+  annotations:
+    serving.kserve.io/deploymentMode: Standard
+  labels:
+    networking.kserve.io/visibility: cluster-local
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: onnx
+      storageUri: pvc://models/model
